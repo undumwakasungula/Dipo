@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useAuth } from '@/lib/auth-context';
 import { useNotifications } from '@/lib/notification-context';
+import Logo from '@/components/ui/logo';
 import { LogOut, Home, Wallet, FileText, Target, Users, BarChart3, MessageSquare, User, TrendingUp, Smartphone, Bell, CreditCard, ClipboardList, Search, MapPin, FolderOpen, HelpCircle, PieChart, ArrowUp, ArrowDown, Building2 } from 'lucide-react';
 
 export default function Navigation() {
@@ -63,10 +64,7 @@ export default function Navigation() {
       <div className="container mx-auto px-4">
         <div className="flex items-center justify-between h-16">
           <Link href="/dashboard" className="flex items-center gap-2">
-            <div className="w-8 h-8 bg-primary rounded-lg flex items-center justify-center">
-              <span className="text-white font-bold">D</span>
-            </div>
-            <span className="font-bold text-xl hidden sm:inline">DIPO</span>
+            <Logo href={undefined} compact className="gap-2" />
           </Link>
 
           <div className="flex items-center gap-1 overflow-x-auto">

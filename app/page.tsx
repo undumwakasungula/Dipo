@@ -26,6 +26,7 @@ import { FadeIn, Float } from '@/components/ui/motion'
 import { IconBox } from '@/components/ui/icon-box'
 import { AnimatedBars } from '@/components/ui/animated-chart'
 import { HeroBackground, PartnerLogo, TrustShieldIllustration } from '@/components/illustrations/decorations'
+import Logo from '@/components/ui/logo'
 
 const FEATURES = [
   {
@@ -80,10 +81,7 @@ export default function HomePage() {
       <nav className="sticky top-0 z-50 border-b border-border bg-[var(--dipo-cream)]/90 backdrop-blur-md">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-4">
           <Link href="/" className="group flex items-center gap-2">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--dipo-navy)] text-sm font-bold text-white transition-transform group-hover:scale-105">
-              D
-            </div>
-            <span className="text-2xl font-bold text-[var(--dipo-navy)]">DIPO</span>
+            <Logo href={undefined} className="gap-2" />
           </Link>
           <div className="hidden items-center gap-8 md:flex">
             {[
@@ -179,8 +177,8 @@ export default function HomePage() {
                 </div>
               </Card>
 
-              <Float>
-                <Card hover className="absolute -bottom-6 -right-4 z-20 w-56 shadow-xl lg:-right-8 dipo-slide-in-right" style={{ animationDelay: '0.5s' }}>
+              <Float className='z-20 absolute -bottom-6 right-4 lg:-bottom-8 lg:-right-8'>
+                <Card hover className="w-56 shadow-xl dipo-slide-in-right" style={{ animationDelay: '0.5s' }}>
                   <p className="dipo-section-label mb-3">Digital Identity</p>
                   <div className="flex items-center gap-3">
                     <div className="flex h-12 w-12 items-center justify-center rounded-full bg-gradient-to-br from-[var(--dipo-navy)] to-[var(--dipo-navy-light)] text-sm font-bold text-white shadow-md">

@@ -1,4 +1,5 @@
 import { AuthBackground } from '@/components/illustrations/decorations'
+import Logo from '@/components/ui/logo'
 import { Shield, Sparkles } from 'lucide-react'
 
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
@@ -14,12 +15,10 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
             <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-dipo-gold/20 bg-dipo-cream-dark px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.25em] text-dipo-gold">
               <Sparkles className="h-3 w-3" /> Secure member access
             </div>
-            <h1
-              className="mb-2 text-4xl font-bold text-dipo-navy"
-              style={{ fontFamily: 'var(--font-playfair), Georgia, serif' }}
-            >
-              DIPO
-            </h1>
+            <div className="w-full flex items-center justify-center">
+              <Logo href={undefined}/>
+            </div>
+            
             <p className="text-sm text-muted-foreground">
               Building Financial Trust for Everyone
             </p>

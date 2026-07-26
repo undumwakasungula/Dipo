@@ -23,6 +23,7 @@ import {
   ShieldCheck,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import Logo from '@/components/ui/logo'
 
 interface NavItem {
   href: string
@@ -121,18 +122,7 @@ export default function Sidebar() {
       {/* Logo */}
       <div className="border-b border-border px-6 py-5">
         <Link href="/dashboard" className="block">
-          <div className="flex items-center gap-3">
-            <div className="relative flex h-11 w-11 items-center justify-center rounded-2xl bg-dipo-navy text-white shadow-sm">
-              <div className="absolute inset-0 rounded-2xl bg-dipo-gold/20 blur-sm" />
-              <Sparkles className="relative h-5 w-5" />
-            </div>
-            <div>
-              <span className="text-2xl font-bold tracking-tight text-dipo-navy">DIPO</span>
-              <p className="mt-0.5 text-xs font-medium uppercase tracking-widest text-muted-foreground">
-                {portalLabel}
-              </p>
-            </div>
-          </div>
+          <Logo href={undefined} className="w-full" />
           <div className="mt-3 inline-flex items-center gap-2 rounded-full border border-dipo-gold/20 bg-dipo-cream-dark px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.2em] text-dipo-gold">
             <ShieldCheck className="h-3 w-3" /> Trusted access
           </div>
