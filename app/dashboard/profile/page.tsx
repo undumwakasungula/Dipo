@@ -175,7 +175,7 @@ export default function ProfilePage() {
   if (!userProfile) return null;
 
   return (
-    <div className="space-y-6">
+    <form className="space-y-6">
       <div>
         <h1 className="text-3xl font-bold">My Profile</h1>
         <p className="text-muted-foreground">Manage your account settings and DIPO identity</p>
@@ -262,6 +262,18 @@ export default function ProfilePage() {
           <h2 className="text-lg font-semibold mb-4">QR Code</h2>
           <div className="bg-gray-100 rounded border border-gray-300 p-4 text-center">
             <div className="w-40 h-40 bg-gradient-to-br from-blue-100 to-blue-50 rounded flex items-center justify-center">
+          </div>
+            <p className="text-xs text-muted-foreground mt-2">Scan to view DIPO ID</p>
+          </div>
+          <button
+            onClick={downloadQRCode}
+            className="mt-4 flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 transition"
+          >
+            <Download className="w-4 h-4" />
+            Download QR Code
+          </button>
+        </div>
+      </div>
       {/* Activity Timeline */}
       <div className="bg-white rounded-lg border border-gray-200 p-6">
         <h2 className="text-lg font-semibold mb-4 flex items-center gap-2">
