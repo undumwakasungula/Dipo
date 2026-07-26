@@ -1,0 +1,17 @@
+export const occupations = [
+  'Agriculture',
+  'Business Owner',
+  'Civil Servant',
+  'Construction',
+  'Education',
+  'Finance',
+  'Healthcare',
+  'IT/Technology',
+  'Manufacturing',
+  'Retail',
+  'Sales',
+  'Self-Employed',
+  'Transportation',
+  'Unemployed',
+  'Other',
+];
