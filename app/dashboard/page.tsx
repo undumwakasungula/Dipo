@@ -13,40 +13,40 @@ export default function DashboardPage() {
   const [loading, setLoading] = useState(true);
   const [showBalance, setShowBalance] = useState(true);
 
-  useEffect(() => {
-    if (!user) return;
+  // useEffect(() => {
+  //   // if (!user) return;
 
-    let unsubscribeWallet: (() => void) | null = null;
-    let unsubscribeTrust: (() => void) | null = null;
+  //   let unsubscribeWallet: (() => void) | null = null;
+  //   let unsubscribeTrust: (() => void) | null = null;
 
-    try {
-      // Real-time wallet listener
-      const walletRef = doc(db, 'wallets', user.uid);
-      unsubscribeWallet = onSnapshot(walletRef, (doc) => {
-        if (doc.exists()) {
-          setWalletData(doc.data());
-        }
-      });
+  //   try {
+  //     // Real-time wallet listener
+  //     const walletRef = doc(db, 'wallets', user.uid);
+  //     unsubscribeWallet = onSnapshot(walletRef, (doc) => {
+  //       if (doc.exists()) {
+  //         setWalletData(doc.data());
+  //       }
+  //     });
 
-      // Real-time trust score listener
-      const scoreRef = doc(db, 'trust_scores', user.uid);
-      unsubscribeTrust = onSnapshot(scoreRef, (doc) => {
-        if (doc.exists()) {
-          setTrustScore(doc.data());
-        }
-      });
+  //     // Real-time trust score listener
+  //     const scoreRef = doc(db, 'trust_scores', user.uid);
+  //     unsubscribeTrust = onSnapshot(scoreRef, (doc) => {
+  //       if (doc.exists()) {
+  //         setTrustScore(doc.data());
+  //       }
+  //     });
 
-      setLoading(false);
-    } catch (error) {
-      console.error('Error setting up real-time listeners:', error);
-      setLoading(false);
-    }
+  //     setLoading(false);
+  //   } catch (error) {
+  //     console.error('Error setting up real-time listeners:', error);
+  //     setLoading(false);
+  //   }
 
-    return () => {
-      if (unsubscribeWallet) unsubscribeWallet();
-      if (unsubscribeTrust) unsubscribeTrust();
-    };
-  }, [user]);
+  //   return () => {
+  //     if (unsubscribeWallet) unsubscribeWallet();
+  //     if (unsubscribeTrust) unsubscribeTrust();
+  //   };
+  // }, [user]);
 
   const balance = walletData?.balance || 0;
   const score = trustScore?.score || 0;

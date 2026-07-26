@@ -14,9 +14,16 @@ node_modules
 .next/
 .DS_Store
 
-.COMPLETION_STATUS.md
-.IMPLEMENTATION_REPORT.md
-.SETUP.md
-.TESTING_GUIDE.md
+COMPLETION_STATUS.md
+IMPLEMENTATION_REPORT.md
+SETUP.md
+TESTING_GUIDE.md
 
 *.md
+
+*.env
+.firebaserc
+firebase.json
+firestore.rules
+next-env.d.ts
+storage.rules
