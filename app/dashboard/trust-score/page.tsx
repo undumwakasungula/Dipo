@@ -3,14 +3,17 @@
 import { useEffect, useState } from 'react';
 import { useAuth } from '@/lib/auth-context';
 import { getTrustScore, recalculateTrustScore, type TrustScore } from '@/lib/trust-score';
-import { TrendingUp, Award, RefreshCw } from 'lucide-react';
+import { RefreshCw } from 'lucide-react';
 import { toast } from 'sonner';
+import { TrustGauge } from '@/components/dashboard/trust-gauge';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
 
 const TIER_COLORS = {
-  bronze: { bg: 'bg-amber-100', text: 'text-amber-800', accent: '#b45309' },
-  silver: { bg: 'bg-slate-100', text: 'text-slate-800', accent: '#475569' },
-  gold: { bg: 'bg-yellow-100', text: 'text-yellow-800', accent: '#ca8a04' },
-  platinum: { bg: 'bg-blue-100', text: 'text-blue-800', accent: '#0066cc' },
+  bronze: { badge: 'orange' as const, label: 'Bronze Tier' },
+  silver: { badge: 'navy' as const, label: 'Silver Tier' },
+  gold: { badge: 'gold' as const, label: 'Gold Tier' },
+  platinum: { badge: 'green' as const, label: 'Platinum Tier' },
 };
 
 export default function TrustScorePage() {
@@ -69,60 +72,53 @@ export default function TrustScorePage() {
     );
   }
 
-  const tierColor = TIER_COLORS[trustScore.tier];
+  const tierInfo = TIER_COLORS[trustScore.tier];
 
   return (
     <div className="space-y-8">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold">AI Trust Score</h1>
-          <p className="text-muted-foreground mt-1">
-            Your financial credibility score based on activity
-          </p>
+          <p className="dipo-section-label mb-1">Trust Hub</p>
+          <h1 className="text-3xl font-bold text-[var(--dipo-navy)]">AI Trust Score</h1>
+          <p className="mt-1 text-muted-foreground">Your financial credibility score based on real activity.</p>
         </div>
         <button
           onClick={handleRecalculate}
           disabled={recalculating}
-          className="flex items-center gap-2 px-4 py-2 rounded-lg border border-border hover:bg-muted transition-colors"
+          className="button-outline py-2"
         >
-          <RefreshCw className={`w-4 h-4 ${recalculating ? 'animate-spin' : ''}`} />
+          <RefreshCw className={`h-4 w-4 ${recalculating ? 'animate-spin' : ''}`} />
           Recalculate
         </button>
       </div>
 
-      {/* Score Overview Card */}
-      <div className={`card ${tierColor.bg}`}>
-        <div className="flex items-center justify-between">
-          <div>
-            <p className={`text-sm font-medium ${tierColor.text}`}>Your Score</p>
-            <p className="text-5xl font-bold mt-2">{trustScore.score}</p>
-            <div className="flex items-center gap-2 mt-4">
-              <Award className={`w-5 h-5 ${tierColor.text}`} />
-              <span className={`font-semibold capitalize ${tierColor.text}`}>
-                {trustScore.tier} Tier
-              </span>
+      <Card>
+        <div className="flex flex-wrap items-center gap-8">
+          <TrustGauge
+            score={trustScore.score}
+            maxScore={1000}
+            size="lg"
+            tier={tierInfo.label}
+            riskLevel={trustScore.score >= 700 ? 'Low Risk' : trustScore.score >= 500 ? 'Moderate' : 'High Risk'}
+          />
+          <div className="flex-1 space-y-4">
+            <div className="flex flex-wrap gap-2">
+              <Badge variant={tierInfo.badge}>{tierInfo.label}</Badge>
+              <Badge variant="green">{trustScore.score >= 700 ? 'Low Risk' : trustScore.score >= 500 ? 'Moderate Risk' : 'High Risk'}</Badge>
             </div>
-          </div>
-          <div className="flex items-end">
-            <div className="flex-1 bg-white/30 rounded-full h-32 w-32 flex items-center justify-center">
-              <div className="text-center">
-                <p className="text-sm opacity-75">Max Score</p>
-                <p className="text-2xl font-bold">1000</p>
+            {trustScore.recommendations && trustScore.recommendations.length > 0 && (
+              <div className="rounded-xl border-l-4 border-[var(--dipo-green)] bg-[var(--dipo-green-light)] p-4">
+                <p className="mb-1 text-xs font-semibold text-[var(--dipo-green)]">AI Recommendations</p>
+                <ul className="space-y-1 text-sm text-muted-foreground">
+                  {trustScore.recommendations.map((rec, i) => (
+                    <li key={i}>• {rec}</li>
+                  ))}
+                </ul>
               </div>
-            </div>
+            )}
           </div>
         </div>
-
-        {/* Score Bar */}
-        <div className="mt-6 pt-6 border-t border-current border-opacity-10">
-          <div className="w-full bg-white/30 rounded-full h-3 overflow-hidden">
-            <div
-              className="bg-current h-full transition-all"
-              style={{ width: `${(trustScore.score / 1000) * 100}%` }}
-            ></div>
-          </div>
-        </div>
-      </div>
+      </Card>
 
       {/* Factors Breakdown */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -259,48 +255,23 @@ export default function TrustScorePage() {
       </div>
 
       {/* Tier Benefits */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-4">
         {(['bronze', 'silver', 'gold', 'platinum'] as const).map((tier) => {
-          const colors = TIER_COLORS[tier];
+          const info = TIER_COLORS[tier];
           const isCurrentTier = trustScore.tier === tier;
           return (
-            <div
-              key={tier}
-              className={`card ${isCurrentTier ? colors.bg : 'opacity-50'}`}
-            >
-              <p className={`font-bold capitalize mb-2 ${isCurrentTier ? colors.text : ''}`}>
-                {tier}
+            <Card key={tier} className={isCurrentTier ? 'ring-2 ring-[var(--dipo-gold)]' : 'opacity-60'}>
+              <Badge variant={info.badge} className="mb-3 capitalize">{tier}</Badge>
+              <p className="mb-4 text-2xl font-bold text-[var(--dipo-navy)]">
+                {tier === 'bronze' ? '0–499' : tier === 'silver' ? '500–699' : tier === 'gold' ? '700–849' : '850+'}
               </p>
-              <p className="text-2xl font-bold mb-4">
-                {tier === 'bronze' ? '0-499' : tier === 'silver' ? '500-699' : tier === 'gold' ? '700-849' : '850+'}
-              </p>
-              <ul className="text-sm space-y-1">
-                {tier === 'bronze' && (
-                  <>
-                    <li>• Basic access</li>
-                    <li>• Small loans</li>
-                  </>
-                )}
-                {tier === 'silver' && (
-                  <>
-                    <li>• Higher limits</li>
-                    <li>• Medium loans</li>
-                  </>
-                )}
-                {tier === 'gold' && (
-                  <>
-                    <li>• Premium access</li>
-                    <li>• Larger loans</li>
-                  </>
-                )}
-                {tier === 'platinum' && (
-                  <>
-                    <li>• VIP access</li>
-                    <li>• Unlimited loans</li>
-                  </>
-                )}
+              <ul className="space-y-1 text-sm text-muted-foreground">
+                {tier === 'bronze' && (<><li>• Basic access</li><li>• Small loans</li></>)}
+                {tier === 'silver' && (<><li>• Higher limits</li><li>• Medium loans</li></>)}
+                {tier === 'gold' && (<><li>• Premium access</li><li>• Larger loans</li></>)}
+                {tier === 'platinum' && (<><li>• VIP access</li><li>• Best rates</li></>)}
               </ul>
-            </div>
+            </Card>
           );
         })}
       </div>

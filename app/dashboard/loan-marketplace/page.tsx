@@ -1,167 +1,281 @@
-'use client';
+'use client'
 
-import { useState, useEffect } from 'react';
-import { useAuth } from '@/lib/auth-context';
-import { getLoanProducts, calculateMonthlyPayment } from '@/lib/loan-products';
-import { toast } from 'sonner';
-import { DollarSign, Filter, ShoppingCart } from 'lucide-react';
+import { useState, useEffect } from 'react'
+import { useRouter } from 'next/navigation'
+import { useAuth } from '@/lib/auth-context'
+import { db } from '@/lib/firebase'
+import { collection, getDocs } from 'firebase/firestore'
+import { TrustGauge } from '@/components/dashboard/trust-gauge'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Badge } from '@/components/ui/badge'
+import { toast } from 'sonner'
+import { Info, TrendingUp } from 'lucide-react'
+import Link from 'next/link'
+
+const DEMO_PRODUCTS = [
+  {
+    id: '1',
+    name: 'NBS Agri-Boost',
+    organization: 'NBS BANK LIMITED',
+    interestRate: 14.5,
+    maxAmount: 2500000,
+    minAmount: 50000,
+    tenure: 12,
+    fitScore: 98,
+    fitLabel: '98% Fit',
+    fitVariant: 'green' as const,
+    message: 'Based on your 782 Trust Score, NBS offers you a 2% rate reduction. Recommended for fertilizer purchase.',
+    cta: 'Apply Now',
+    ctaStyle: 'primary' as const,
+    active: true,
+  },
+  {
+    id: '2',
+    name: 'Quick SME Loan',
+    organization: 'FINCA MALAWI',
+    interestRate: 22,
+    maxAmount: 750000,
+    minAmount: 10000,
+    tenure: 6,
+    fitScore: 65,
+    fitLabel: 'Medium Risk',
+    fitVariant: 'orange' as const,
+    message: 'Fast processing within 4 hours. No collateral required for your current Trust Tier.',
+    cta: 'View Details',
+    ctaStyle: 'outline' as const,
+    active: true,
+  },
+  {
+    id: '3',
+    name: 'FDH Salary Advance',
+    organization: 'FDH BANK PLC',
+    interestRate: 12,
+    maxAmount: 500000,
+    minAmount: 10000,
+    tenure: 1,
+    fitScore: 90,
+    fitLabel: 'Pre-Qualified',
+    fitVariant: 'green' as const,
+    message: 'Automated approval through DIPO ID. Funds disbursed instantly to your DIPO Wallet.',
+    cta: 'Instant Cash',
+    ctaStyle: 'primary' as const,
+    active: true,
+  },
+]
 
 export default function LoanMarketplacePage() {
-  const { userProfile } = useAuth();
-  const [products, setProducts] = useState<any[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [filteredProducts, setFilteredProducts] = useState<any[]>([]);
-  const [filters, setFilters] = useState({
-    minRate: 0,
-    maxRate: 50,
-    minAmount: 0,
-    maxAmount: 10000000,
-  });
+  const { userProfile } = useAuth()
+  const router = useRouter()
+  const [products, setProducts] = useState(DEMO_PRODUCTS)
+  const [loading, setLoading] = useState(true)
+  const [purpose, setPurpose] = useState('all')
+  const [maxAmount, setMaxAmount] = useState(2500000)
+  const [duration, setDuration] = useState('6M')
+
+  const trustScore = userProfile?.trustScore ?? 782
+  const tier = trustScore >= 800 ? 'SILVER TIER' : trustScore >= 600 ? 'GOLD TIER' : 'SILVER TIER'
 
   useEffect(() => {
-    loadProducts();
-  }, []);
-
-  useEffect(() => {
-    applyFilters();
-  }, [filters, products]);
-
-  const loadProducts = async () => {
-    try {
-      // Get all organizations' loan products
-      const allProducts: any[] = [];
-      setFilteredProducts(allProducts);
-      setProducts(allProducts);
-    } catch (error) {
-      toast.error('Failed to load loan products');
-    } finally {
-      setLoading(false);
+    const load = async () => {
+      try {
+        const orgsSnap = await getDocs(collection(db, 'loan_products'))
+        if (!orgsSnap.empty) {
+          setProducts(
+            orgsSnap.docs.map((d) => {
+              const p = d.data()
+              return {
+                id: d.id,
+                name: p.name,
+                organization: p.organizationName || 'Partner Institution',
+                interestRate: p.interestRate,
+                maxAmount: p.maxAmount,
+                minAmount: p.minAmount,
+                tenure: p.tenure || 12,
+                fitLabel: 'Pre-Approved',
+                fitVariant: 'green' as const,
+                message: p.description || 'Tailored to your Trust Score profile.',
+                cta: 'Apply Now',
+                ctaStyle: 'primary' as const,
+                active: p.active !== false,
+              }
+            })
+          )
+        }
+      } catch {
+        // Keep demo products
+      } finally {
+        setLoading(false)
+      }
     }
-  };
+    load()
+  }, [])
 
-  const applyFilters = () => {
-    const filtered = products.filter(p =>
-      p.interestRate >= filters.minRate &&
-      p.interestRate <= filters.maxRate &&
-      p.maxAmount >= filters.minAmount &&
-      p.minAmount <= filters.maxAmount &&
-      p.active
-    );
-    setFilteredProducts(filtered);
-  };
+  const filtered = products.filter(
+    (p) => p.maxAmount <= maxAmount * 2 && p.active
+  )
 
-  const handleApply = (product: any) => {
-    toast.success('Loan application started');
-    // Navigate to loan application with product details
-  };
+  const handleApply = (product: typeof DEMO_PRODUCTS[0]) => {
+    toast.success(`Starting application for ${product.name}`)
+    router.push('/dashboard/loans')
+  }
 
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-3xl font-bold">Loan Marketplace</h1>
-        <p className="text-muted-foreground">Explore and apply for loans from partner institutions</p>
+    <div className="space-y-8">
+      {/* Header */}
+      <div className="flex flex-wrap items-start justify-between gap-6">
+        <div>
+          <h1 className="text-3xl font-bold text-[var(--dipo-navy)]">Lending Marketplace</h1>
+          <p className="mt-1 text-muted-foreground">
+            Find pre-approved financial products tailored to your trust profile.
+          </p>
+        </div>
+        <div className="flex items-center gap-4 rounded-2xl border border-border bg-white p-4 shadow-sm">
+          <TrustGauge score={trustScore} maxScore={1000} size="sm" tier={tier} />
+          <div>
+            <Badge variant="green">Pre-Approved</Badge>
+          </div>
+        </div>
       </div>
 
       {/* Filters */}
-      <div className="bg-white rounded-lg border border-gray-200 p-6">
-        <h2 className="text-lg font-semibold mb-4 flex items-center gap-2">
-          <Filter className="w-5 h-5" />
-          Filters
-        </h2>
-
-        <div className="grid md:grid-cols-4 gap-4">
+      <Card>
+        <div className="grid gap-4 md:grid-cols-4 md:items-end">
           <div>
-            <label className="block text-sm font-medium mb-1">Max Interest Rate (%)</label>
+            <label className="mb-2 block text-xs font-semibold uppercase tracking-widest text-muted-foreground">
+              Loan Purpose
+            </label>
+            <select
+              value={purpose}
+              onChange={(e) => setPurpose(e.target.value)}
+              className="dipo-input"
+            >
+              <option value="all">All Purposes</option>
+              <option value="agriculture">Agriculture</option>
+              <option value="business">Business</option>
+              <option value="personal">Personal</option>
+            </select>
+          </div>
+          <div>
+            <label className="mb-2 block text-xs font-semibold uppercase tracking-widest text-muted-foreground">
+              Max Amount (MWK)
+            </label>
             <input
               type="range"
-              min="0"
-              max="50"
-              value={filters.maxRate}
-              onChange={(e) => setFilters({...filters, maxRate: parseFloat(e.target.value)})}
-              className="w-full"
+              min={10000}
+              max={5000000}
+              step={10000}
+              value={maxAmount}
+              onChange={(e) => setMaxAmount(Number(e.target.value))}
+              className="w-full accent-[var(--dipo-navy)]"
             />
-            <p className="text-xs text-muted-foreground mt-1">Up to {filters.maxRate}%</p>
+            <p className="mt-1 text-xs text-muted-foreground">
+              Up to MWK {maxAmount.toLocaleString()}
+            </p>
           </div>
-
           <div>
-            <label className="block text-sm font-medium mb-1">Min Loan Amount (MWK)</label>
-            <input
-              type="number"
-              value={filters.minAmount}
-              onChange={(e) => setFilters({...filters, minAmount: parseInt(e.target.value)})}
-              className="input w-full"
-            />
+            <label className="mb-2 block text-xs font-semibold uppercase tracking-widest text-muted-foreground">
+              Duration
+            </label>
+            <div className="flex gap-2">
+              {['3M', '6M', '12M'].map((d) => (
+                <button
+                  key={d}
+                  onClick={() => setDuration(d)}
+                  className={`flex-1 rounded-xl py-2 text-sm font-semibold transition-colors ${
+                    duration === d
+                      ? 'bg-[var(--dipo-gold)] text-white'
+                      : 'bg-muted text-muted-foreground hover:bg-border'
+                  }`}
+                >
+                  {d}
+                </button>
+              ))}
+            </div>
           </div>
-
-          <div>
-            <label className="block text-sm font-medium mb-1">Max Loan Amount (MWK)</label>
-            <input
-              type="number"
-              value={filters.maxAmount}
-              onChange={(e) => setFilters({...filters, maxAmount: parseInt(e.target.value)})}
-              className="input w-full"
-            />
-          </div>
-
-          <div className="flex items-end">
-            <button onClick={applyFilters} className="w-full button-primary">Apply Filters</button>
-          </div>
+          <button className="button-primary w-full">Apply Filters</button>
         </div>
-      </div>
+      </Card>
 
-      {/* Products Grid */}
+      {/* Product Cards */}
       {loading ? (
-        <div className="text-center py-12">Loading loan products...</div>
-      ) : filteredProducts.length === 0 ? (
-        <div className="bg-white rounded-lg border border-gray-200 p-12 text-center">
-          <DollarSign className="w-12 h-12 text-gray-300 mx-auto mb-4" />
-          <p className="text-muted-foreground">No loan products available matching your criteria</p>
-        </div>
+        <div className="py-12 text-center text-muted-foreground">Loading loan products...</div>
       ) : (
-        <div className="grid md:grid-cols-2 gap-6">
-          {filteredProducts.map((product) => {
-            const monthlyPayment = calculateMonthlyPayment(product.maxAmount, product.interestRate, product.tenure);
-            return (
-              <div key={product.id} className="bg-white rounded-lg border border-gray-200 p-6 hover:shadow-lg transition">
-                <h3 className="text-lg font-semibold mb-2">{product.name}</h3>
-                <p className="text-sm text-muted-foreground mb-4">{product.description}</p>
-
-                <div className="grid grid-cols-2 gap-4 mb-6 py-4 border-y">
-                  <div>
-                    <p className="text-xs text-muted-foreground mb-1">Interest Rate</p>
-                    <p className="text-lg font-bold text-blue-600">{product.interestRate}% p.a.</p>
+        <div className="grid gap-6 md:grid-cols-3">
+          {filtered.map((product) => (
+            <Card key={product.id} className="flex flex-col">
+              <CardHeader className="flex flex-row items-start justify-between mb-0">
+                <div>
+                  <CardTitle className="text-lg">{product.name}</CardTitle>
+                  <p className="text-xs text-muted-foreground uppercase tracking-wide mt-1">
+                    {product.organization}
+                  </p>
+                </div>
+                <Badge variant={product.fitVariant}>{product.fitLabel}</Badge>
+              </CardHeader>
+              <CardContent className="mt-4 flex flex-1 flex-col">
+                <div className="space-y-2 mb-4 text-sm">
+                  <div className="flex justify-between">
+                    <span className="text-muted-foreground">Interest Rate</span>
+                    <span className="font-semibold">{product.interestRate}% p.a.</span>
                   </div>
-                  <div>
-                    <p className="text-xs text-muted-foreground mb-1">Tenure</p>
-                    <p className="text-lg font-bold">{product.tenure} months</p>
+                  <div className="flex justify-between">
+                    <span className="text-muted-foreground">Max Amount</span>
+                    <span className="font-semibold">MWK {product.maxAmount.toLocaleString()}</span>
                   </div>
-                  <div>
-                    <p className="text-xs text-muted-foreground mb-1">Min Amount</p>
-                    <p className="font-medium">MWK {(product.minAmount/1000000).toFixed(1)}M</p>
-                  </div>
-                  <div>
-                    <p className="text-xs text-muted-foreground mb-1">Max Amount</p>
-                    <p className="font-medium">MWK {(product.maxAmount/1000000).toFixed(1)}M</p>
+                  <div className="flex justify-between">
+                    <span className="text-muted-foreground">Repayment</span>
+                    <span className="font-semibold">{product.tenure} Months</span>
                   </div>
                 </div>
-
-                <div className="bg-blue-50 rounded p-3 mb-4">
-                  <p className="text-xs text-muted-foreground mb-1">Est. Monthly Payment (Max)</p>
-                  <p className="text-lg font-bold text-blue-600">MWK {monthlyPayment.toLocaleString('en-US', {maximumFractionDigits: 0})}</p>
+                <div className="mb-4 rounded-xl bg-[var(--dipo-cream-dark)] p-3 text-sm text-muted-foreground">
+                  {product.message}
                 </div>
-
                 <button
                   onClick={() => handleApply(product)}
-                  className="w-full flex items-center justify-center gap-2 button-primary"
+                  className={`mt-auto w-full ${product.ctaStyle === 'primary' ? 'button-primary' : 'button-outline'}`}
                 >
-                  <ShoppingCart className="w-4 h-4" />
-                  Apply for Loan
+                  {product.cta}
                 </button>
-              </div>
-            );
-          })}
+              </CardContent>
+            </Card>
+          ))}
         </div>
       )}
+
+      {/* Empowered Borrowing Banner */}
+      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#1a4a5c] to-[var(--dipo-green)] p-8 text-white">
+        <div className="grid gap-6 lg:grid-cols-2 lg:items-center">
+          <div>
+            <h2 className="mb-3 text-2xl font-bold">Empowered Borrowing</h2>
+            <p className="text-sm opacity-90 leading-relaxed">
+              Your DIPO Digital Identity acts as digital collateral. A higher Trust Score unlocks
+              lower interest rates across all partner institutions in the marketplace.
+            </p>
+            <div className="mt-4 flex flex-wrap gap-3">
+              <Badge variant="gold" className="bg-white/20 text-white">+42pts this month</Badge>
+              <Badge variant="gold" className="bg-white/20 text-white">Identity Level 3</Badge>
+            </div>
+          </div>
+          <Card className="bg-white/10 border-white/20 text-white backdrop-blur-sm">
+            <p className="mb-4 text-xs font-semibold uppercase tracking-widest opacity-70">
+              Market Prediction
+            </p>
+            <div className="space-y-3">
+              <div className="flex justify-between text-sm">
+                <span className="opacity-80">Avg. Marketplace APR</span>
+                <span className="font-bold">18.4%</span>
+              </div>
+              <div className="flex justify-between text-sm">
+                <span className="opacity-80">Your Personalized APR</span>
+                <span className="font-bold text-green-300">14.1%</span>
+              </div>
+              <div className="border-t border-white/20 pt-3 text-xs opacity-80">
+                Save approximately MWK 45,000 in interest per annum
+              </div>
+            </div>
+          </Card>
+        </div>
+      </div>
     </div>
-  );
+  )
 }

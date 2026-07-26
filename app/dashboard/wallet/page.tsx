@@ -4,8 +4,11 @@ import { useEffect, useState } from 'react';
 import { useAuth } from '@/lib/auth-context';
 import { db } from '@/lib/firebase';
 import { doc, getDoc, collection, query, where, getDocs, setDoc, updateDoc, Timestamp } from 'firebase/firestore';
-import { Send, Plus, Eye, EyeOff, Clock, CheckCircle, AlertCircle } from 'lucide-react';
+import { Send, Plus, Eye, EyeOff } from 'lucide-react';
 import { toast } from 'sonner';
+import Link from 'next/link';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
 import { processWalletTransfer, calculateTransactionFee } from '@/lib/transaction-processor';
 
 interface Transaction {
@@ -181,129 +184,119 @@ export default function WalletPage() {
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="text-3xl font-bold">Wallet</h1>
-        <p className="text-muted-foreground mt-1">Manage your DIPO wallet and funds</p>
+        <p className="dipo-section-label mb-1">DIPO Wallet</p>
+        <h1 className="text-3xl font-bold text-[var(--dipo-navy)]">Manage Your Funds</h1>
+        <p className="mt-1 text-muted-foreground">Send, receive, and track all wallet transactions.</p>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Wallet Balance Card */}
-        <div className="lg:col-span-1 card">
-          <div className="flex items-center justify-between mb-4">
-            <h3 className="card-title">Current Balance</h3>
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+        <Card variant="navy" className="lg:col-span-1">
+          <div className="mb-4 flex items-center justify-between">
+            <p className="text-sm font-medium uppercase tracking-widest opacity-80">Current Balance</p>
             <button
               onClick={() => setShowBalance(!showBalance)}
-              className="p-2 hover:bg-muted rounded-lg transition-colors"
+              className="rounded-lg p-2 transition-colors hover:bg-white/10"
             >
-              {showBalance ? (
-                <Eye className="w-4 h-4 text-muted-foreground" />
-              ) : (
-                <EyeOff className="w-4 h-4 text-muted-foreground" />
-              )}
+              {showBalance ? <Eye className="h-4 w-4 opacity-70" /> : <EyeOff className="h-4 w-4 opacity-70" />}
             </button>
           </div>
-          <div className="mb-6">
-            <p className="text-4xl font-bold">
-              {showBalance ? `MWK ${balance.toLocaleString()}` : '••••••'}
-            </p>
-            <p className="text-sm text-muted-foreground mt-2">Available to use</p>
-          </div>
+          <p className="mb-6 text-4xl font-bold">
+            {showBalance ? `MWK ${balance.toLocaleString()}` : '••••••'}
+          </p>
           <div className="flex gap-2">
-            <button className="flex-1 button-primary flex items-center justify-center gap-2">
-              <Plus className="w-4 h-4" />
-              Add Funds
-            </button>
-            <button className="flex-1 button-secondary flex items-center justify-center gap-2">
-              <Send className="w-4 h-4" />
-              Send
-            </button>
+            <Link href="/dashboard/deposit" className="button-green flex flex-1 items-center justify-center gap-2 py-2.5">
+              <Plus className="h-4 w-4" /> Deposit
+            </Link>
+            <Link href="/dashboard/withdrawals" className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-white/20 py-2.5 text-sm font-semibold hover:bg-white/30">
+              <Send className="h-4 w-4" /> Withdraw
+            </Link>
           </div>
-        </div>
+        </Card>
 
-        {/* Transfer Form */}
-        <form onSubmit={handleTransfer} className="lg:col-span-2 card">
-          <h3 className="card-title mb-6">Send Money</h3>
-          <div className="space-y-4">
-            <div>
-              <label className="block text-sm font-medium mb-2">Recipient Phone</label>
-              <input
-                type="tel"
-                value={recipientPhone}
-                onChange={(e) => setRecipientPhone(e.target.value)}
-                placeholder="+265 98 XXXXXXX"
-                className="input w-full"
-                required
-              />
-            </div>
-            <div>
-              <label className="block text-sm font-medium mb-2">Amount (MWK)</label>
-              <input
-                type="number"
-                value={transferAmount}
-                onChange={(e) => setTransferAmount(e.target.value)}
-                placeholder="0.00"
-                className="input w-full"
-                min="1"
-                required
-              />
-            </div>
-            <button
-              type="submit"
-              disabled={transferring || !transferAmount || !recipientPhone}
-              className="button-primary w-full"
-            >
-              {transferring ? 'Processing...' : 'Send Money'}
-            </button>
-          </div>
+        <form onSubmit={handleTransfer} className="lg:col-span-2">
+          <Card className="h-full">
+            <CardHeader>
+              <CardTitle>Send Money</CardTitle>
+              <p className="text-sm text-muted-foreground">Transfer to another DIPO user by phone number.</p>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div>
+                <label className="mb-2 block text-sm font-medium">Recipient Phone</label>
+                <input
+                  type="tel"
+                  value={recipientPhone}
+                  onChange={(e) => setRecipientPhone(e.target.value)}
+                  placeholder="+265 98 XXXXXXX"
+                  className="dipo-input"
+                  required
+                />
+              </div>
+              <div>
+                <label className="mb-2 block text-sm font-medium">Amount (MWK)</label>
+                <input
+                  type="number"
+                  value={transferAmount}
+                  onChange={(e) => setTransferAmount(e.target.value)}
+                  placeholder="0.00"
+                  className="dipo-input"
+                  min="1"
+                  required
+                />
+              </div>
+              <button
+                type="submit"
+                disabled={transferring || !transferAmount || !recipientPhone}
+                className="button-primary w-full"
+              >
+                {transferring ? 'Processing...' : 'Send Money'}
+              </button>
+            </CardContent>
+          </Card>
         </form>
       </div>
 
-      {/* Transaction History */}
-      <div className="card">
-        <h3 className="card-title mb-6">Transaction History</h3>
-        {transactions.length === 0 ? (
-          <p className="text-center text-muted-foreground py-8">No transactions yet</p>
-        ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full">
-              <thead>
-                <tr className="border-b border-border">
-                  <th className="text-left py-3 px-4 font-medium text-sm">Type</th>
-                  <th className="text-left py-3 px-4 font-medium text-sm">Description</th>
-                  <th className="text-right py-3 px-4 font-medium text-sm">Amount</th>
-                  <th className="text-center py-3 px-4 font-medium text-sm">Status</th>
-                  <th className="text-left py-3 px-4 font-medium text-sm">Date</th>
-                </tr>
-              </thead>
-              <tbody>
-                {transactions.map((tx) => (
-                  <tr key={tx.id} className="border-b border-border hover:bg-muted/50 transition-colors">
-                    <td className="py-3 px-4 text-sm capitalize font-medium">{tx.type}</td>
-                    <td className="py-3 px-4 text-sm text-muted-foreground">{tx.description}</td>
-                    <td className="py-3 px-4 text-sm text-right font-medium">
-                      {tx.type === 'withdrawal' || tx.type === 'transfer' ? '-' : '+'}
-                      MWK {tx.amount.toLocaleString()}
-                    </td>
-                    <td className="py-3 px-4 text-center text-xs">
-                      <span className={`px-2 py-1 rounded-full ${
-                        tx.status === 'completed'
-                          ? 'bg-green-100 text-green-800'
-                          : tx.status === 'pending'
-                          ? 'bg-yellow-100 text-yellow-800'
-                          : 'bg-red-100 text-red-800'
-                      }`}>
-                        {tx.status}
-                      </span>
-                    </td>
-                    <td className="py-3 px-4 text-sm text-muted-foreground">
-                      {tx.createdAt.toLocaleDateString()}
-                    </td>
+      <Card>
+        <CardHeader className="flex flex-row items-center justify-between mb-0">
+          <CardTitle>Transaction History</CardTitle>
+          <Badge variant="navy">{transactions.length} records</Badge>
+        </CardHeader>
+        <CardContent className="mt-4">
+          {transactions.length === 0 ? (
+            <p className="py-8 text-center text-muted-foreground">No transactions yet</p>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm">
+                <thead>
+                  <tr className="border-b border-border text-left">
+                    <th className="pb-3 font-semibold text-muted-foreground">Type</th>
+                    <th className="pb-3 font-semibold text-muted-foreground">Description</th>
+                    <th className="pb-3 text-right font-semibold text-muted-foreground">Amount</th>
+                    <th className="pb-3 text-center font-semibold text-muted-foreground">Status</th>
+                    <th className="pb-3 font-semibold text-muted-foreground">Date</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </div>
+                </thead>
+                <tbody>
+                  {transactions.map((tx) => (
+                    <tr key={tx.id} className="border-b border-border last:border-0 hover:bg-[var(--dipo-cream-dark)]">
+                      <td className="py-3 capitalize font-medium">{tx.type}</td>
+                      <td className="py-3 text-muted-foreground">{tx.description}</td>
+                      <td className={`py-3 text-right font-semibold ${tx.type === 'withdrawal' || tx.type === 'transfer' ? 'text-red-600' : 'text-[var(--dipo-green)]'}`}>
+                        {tx.type === 'withdrawal' || tx.type === 'transfer' ? '-' : '+'}MWK {tx.amount.toLocaleString()}
+                      </td>
+                      <td className="py-3 text-center">
+                        <Badge variant={tx.status === 'completed' ? 'green' : tx.status === 'pending' ? 'orange' : 'red'}>
+                          {tx.status}
+                        </Badge>
+                      </td>
+                      <td className="py-3 text-muted-foreground">{tx.createdAt.toLocaleDateString()}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </CardContent>
+      </Card>
     </div>
   );
 }

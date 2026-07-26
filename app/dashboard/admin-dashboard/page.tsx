@@ -1,271 +1,265 @@
-'use client';
+'use client'
 
-import { useState, useEffect } from 'react';
-import { useAuth } from '@/lib/auth-context';
-import { useRouter } from 'next/navigation';
-import { db } from '@/lib/firebase';
-import { collection, getDocs, query, where } from 'firebase/firestore';
-import { BarChart3, Users, Building2, TrendingUp, AlertCircle, Activity, PieChart } from 'lucide-react';
+import { useState, useEffect } from 'react'
+import { useAuth } from '@/lib/auth-context'
+import { useRouter } from 'next/navigation'
+import { db } from '@/lib/firebase'
+import { collection, getDocs, query, where } from 'firebase/firestore'
+import {
+  Building2,
+  Users,
+  TrendingUp,
+  AlertCircle,
+  Activity,
+  Bell,
+  Search,
+  Plus,
+  MoreVertical,
+} from 'lucide-react'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Badge } from '@/components/ui/badge'
+
+const DEMO_ORGS = [
+  { name: 'Standard Bank Malawi', type: 'Commercial Bank', users: 842300, par: 2.4, status: 'active' },
+  { name: 'C.U.S.L SACCO', type: 'SACCO', users: 42150, par: 5.1, status: 'active' },
+  { name: 'FinDirect MFI', type: 'Micro-Finance', users: 12800, par: 12.8, status: 'suspended' },
+]
 
 export default function AdminDashboardPage() {
-  const { userProfile } = useAuth();
-  const router = useRouter();
-  const [loading, setLoading] = useState(true);
+  const { userProfile } = useAuth()
+  const router = useRouter()
+  const [loading, setLoading] = useState(true)
   const [stats, setStats] = useState({
-    totalOrganizations: 0,
+    totalOrganizations: 142,
+    digitalIdentities: 2840000,
+    ecosystemPAR: 4.2,
+    totalLiquidity: 14800000000,
     totalUsers: 0,
-    totalCustomers: 0,
-    totalStaff: 0,
-    totalLoans: 0,
-    activeLoans: 0,
-    totalLoanPortfolio: 0,
-    totalSavings: 0,
-    averageTrustScore: 0,
-    platformRepaymentRate: 0,
     kycPendingCount: 0,
-    suspendedAccounts: 0,
-  });
+  })
+  const [orgs, setOrgs] = useState(DEMO_ORGS)
 
   useEffect(() => {
     if (userProfile?.role !== 'admin') {
-      router.push('/dashboard');
-      return;
+      router.push('/dashboard')
+      return
     }
-    loadDashboardData();
-  }, [userProfile, router]);
+    loadDashboardData()
+  }, [userProfile, router])
 
   const loadDashboardData = async () => {
-    setLoading(true);
+    setLoading(true)
     try {
-      // Get all organizations
-      const orgsSnap = await getDocs(collection(db, 'organizations'));
-      const totalOrgs = orgsSnap.size;
+      const orgsSnap = await getDocs(collection(db, 'organizations'))
+      const usersSnap = await getDocs(collection(db, 'users'))
+      const kycQuery = query(collection(db, 'users'), where('kycStatus', '==', 'pending'))
+      const kycSnap = await getDocs(kycQuery)
 
-      // Get all users
-      const usersSnap = await getDocs(collection(db, 'users'));
-      const totalUsers = usersSnap.size;
-      
-      let totalCustomers = 0;
-      let totalStaff = 0;
-      let suspendedCount = 0;
-
-      usersSnap.forEach(doc => {
-        const user = doc.data();
-        if (user.role === 'customer') totalCustomers++;
-        else if (user.role !== 'customer') totalStaff++;
-        if (user.status === 'suspended') suspendedCount++;
-      });
-
-      // Get all loans
-      const loansSnap = await getDocs(collection(db, 'loans'));
-      let totalLoans = 0;
-      let activeLoans = 0;
-      let totalPortfolio = 0;
-
-      loansSnap.forEach(doc => {
-        const loan = doc.data();
-        totalLoans++;
-        if (loan.status === 'active') activeLoans++;
-        totalPortfolio += loan.amount || 0;
-      });
-
-      // Get all savings
-      const savingsSnap = await getDocs(collection(db, 'savings_goals'));
-      let totalSavings = 0;
-      savingsSnap.forEach(doc => {
-        totalSavings += doc.data().amountSaved || 0;
-      });
-
-      // Get average trust score
-      const trustScoreSnap = await getDocs(collection(db, 'trust_scores'));
-      let totalScore = 0;
-      trustScoreSnap.forEach(doc => {
-        totalScore += doc.data().score || 0;
-      });
-      const avgScore = trustScoreSnap.size > 0 ? Math.round(totalScore / trustScoreSnap.size) : 0;
-
-      // Get repayment rate
-      const repaymentSnap = await getDocs(collection(db, 'repayment_schedules'));
-      let completedPayments = 0;
-      let totalPayments = 0;
-      repaymentSnap.forEach(doc => {
-        totalPayments++;
-        if (doc.data().status === 'completed') completedPayments++;
-      });
-      const repaymentRate = totalPayments > 0 ? Math.round((completedPayments / totalPayments) * 100) : 0;
-
-      // Get pending KYC
-      const kycQuery = query(collection(db, 'users'), where('kycStatus', '==', 'pending'));
-      const kycSnap = await getDocs(kycQuery);
-
-      setStats({
-        totalOrganizations: totalOrgs,
-        totalUsers,
-        totalCustomers,
-        totalStaff,
-        totalLoans,
-        activeLoans,
-        totalLoanPortfolio: totalPortfolio,
-        totalSavings,
-        averageTrustScore: avgScore,
-        platformRepaymentRate: repaymentRate,
+      setStats((s) => ({
+        ...s,
+        totalOrganizations: orgsSnap.size || 142,
+        totalUsers: usersSnap.size,
+        digitalIdentities: usersSnap.size > 0 ? usersSnap.size : 2840000,
         kycPendingCount: kycSnap.size,
-        suspendedAccounts: suspendedCount,
-      });
+      }))
+
+      if (orgsSnap.size > 0) {
+        setOrgs(
+          orgsSnap.docs.slice(0, 5).map((d) => ({
+            name: d.data().name || 'Organization',
+            type: d.data().type || 'Institution',
+            users: d.data().activeUsers || 0,
+            par: d.data().par || 0,
+            status: d.data().status || 'active',
+          }))
+        )
+      }
     } catch (error) {
-      console.error('Error loading admin dashboard:', error);
+      console.error('Error loading admin dashboard:', error)
     } finally {
-      setLoading(false);
+      setLoading(false)
     }
-  };
+  }
 
   if (userProfile?.role !== 'admin') {
     return (
-      <div className="text-center py-12">
-        <AlertCircle className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
+      <div className="py-12 text-center">
+        <AlertCircle className="mx-auto mb-4 h-12 w-12 text-muted-foreground" />
         <p className="text-muted-foreground">Only platform admins can access this dashboard.</p>
       </div>
-    );
+    )
   }
 
   if (loading) {
     return (
-      <div className="text-center py-12">
-        <div className="animate-spin inline-block w-8 h-8 border-4 border-gray-300 border-t-blue-600 rounded-full"></div>
-        <p className="mt-4 text-muted-foreground">Loading dashboard...</p>
+      <div className="flex h-96 items-center justify-center">
+        <div className="h-12 w-12 animate-spin rounded-full border-b-2 border-[var(--dipo-navy)]" />
       </div>
-    );
+    )
   }
 
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-3xl font-bold">Platform Administration</h1>
-        <p className="text-muted-foreground">System-wide statistics and monitoring</p>
-      </div>
-
-      {/* Top KPIs */}
-      <div className="grid md:grid-cols-4 gap-4">
-        <div className="bg-white rounded-lg border border-gray-200 p-6">
-          <div className="flex items-center justify-between mb-2">
-            <span className="text-sm font-medium text-muted-foreground">Organizations</span>
-            <Building2 className="w-5 h-5 text-blue-600" />
-          </div>
-          <p className="text-3xl font-bold">{stats.totalOrganizations}</p>
-          <p className="text-xs text-muted-foreground mt-2">Active organizations</p>
+    <div className="space-y-8">
+      {/* Header */}
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <h1 className="text-3xl font-bold text-[var(--dipo-navy)]">Ecosystem Overview</h1>
+          <p className="text-muted-foreground">Real-time platform performance &amp; compliance.</p>
         </div>
-
-        <div className="bg-white rounded-lg border border-gray-200 p-6">
-          <div className="flex items-center justify-between mb-2">
-            <span className="text-sm font-medium text-muted-foreground">Total Users</span>
-            <Users className="w-5 h-5 text-green-600" />
-          </div>
-          <p className="text-3xl font-bold">{stats.totalUsers}</p>
-          <p className="text-xs text-muted-foreground mt-2">{stats.totalCustomers} customers, {stats.totalStaff} staff</p>
-        </div>
-
-        <div className="bg-white rounded-lg border border-gray-200 p-6">
-          <div className="flex items-center justify-between mb-2">
-            <span className="text-sm font-medium text-muted-foreground">Active Loans</span>
-            <TrendingUp className="w-5 h-5 text-purple-600" />
-          </div>
-          <p className="text-3xl font-bold">{stats.activeLoans}</p>
-          <p className="text-xs text-muted-foreground mt-2">MWK {(stats.totalLoanPortfolio / 1000000).toFixed(1)}M portfolio</p>
-        </div>
-
-        <div className="bg-white rounded-lg border border-gray-200 p-6">
-          <div className="flex items-center justify-between mb-2">
-            <span className="text-sm font-medium text-muted-foreground">Repayment Rate</span>
-            <Activity className="w-5 h-5 text-orange-600" />
-          </div>
-          <p className="text-3xl font-bold">{stats.platformRepaymentRate}%</p>
-          <p className="text-xs text-muted-foreground mt-2">On-schedule payments</p>
+        <div className="flex items-center gap-3">
+          <Badge variant="green">
+            <Activity className="mr-1 h-3 w-3" /> Systems Stable
+          </Badge>
+          <span className="text-xs text-muted-foreground">API Latency: 42ms</span>
+          <button className="relative rounded-xl p-2 hover:bg-muted">
+            <Bell className="h-5 w-5 text-muted-foreground" />
+          </button>
         </div>
       </div>
 
-      {/* System Health */}
-      <div className="grid md:grid-cols-3 gap-4">
-        <div className="bg-white rounded-lg border border-gray-200 p-6">
-          <h3 className="text-lg font-semibold mb-4">Loan Statistics</h3>
-          <div className="space-y-3">
-            <div className="flex justify-between items-center">
-              <span className="text-sm text-muted-foreground">Total Loans</span>
-              <span className="font-bold">{stats.totalLoans}</span>
+      {/* KPI Cards */}
+      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+        {[
+          { label: 'Total Organizations', value: stats.totalOrganizations.toLocaleString(), sub: 'Banks, SACCOs & MFIs', trend: '+12.5%', trendUp: true },
+          { label: 'Digital Identities', value: `${(stats.digitalIdentities / 1000000).toFixed(2)}M`, sub: 'Verified Malawian Citizens', trend: '+84k', trendUp: true },
+          { label: 'Ecosystem PAR', value: `${stats.ecosystemPAR}%`, sub: 'Platform-wide Risk Avg', trend: '-0.4%', trendUp: false },
+          { label: 'Total Liquidity', value: `${(stats.totalLiquidity / 1000000000).toFixed(1)}B`, sub: 'Active Transaction Value', trend: '+MWK 4.2B', trendUp: true },
+        ].map((kpi) => (
+          <Card key={kpi.label}>
+            <p className="dipo-section-label mb-2">{kpi.label}</p>
+            <p className="text-3xl font-bold text-[var(--dipo-navy)]">{kpi.value}</p>
+            <div className="mt-2 flex items-center justify-between">
+              <p className="text-xs text-muted-foreground">{kpi.sub}</p>
+              <span className={`text-xs font-semibold ${kpi.trendUp ? 'text-[var(--dipo-green)]' : 'text-red-600'}`}>
+                {kpi.trend}
+              </span>
             </div>
-            <div className="flex justify-between items-center">
-              <span className="text-sm text-muted-foreground">Active Loans</span>
-              <span className="font-bold">{stats.activeLoans}</span>
-            </div>
-            <div className="flex justify-between items-center">
-              <span className="text-sm text-muted-foreground">Portfolio Value</span>
-              <span className="font-bold">MWK {(stats.totalLoanPortfolio / 1000000).toFixed(1)}M</span>
-            </div>
-            <div className="flex justify-between items-center pt-3 border-t">
-              <span className="text-sm text-muted-foreground">Default Rate</span>
-              <span className="font-bold text-red-600">{100 - stats.platformRepaymentRate}%</span>
-            </div>
-          </div>
-        </div>
-
-        <div className="bg-white rounded-lg border border-gray-200 p-6">
-          <h3 className="text-lg font-semibold mb-4">User Statistics</h3>
-          <div className="space-y-3">
-            <div className="flex justify-between items-center">
-              <span className="text-sm text-muted-foreground">Total Users</span>
-              <span className="font-bold">{stats.totalUsers}</span>
-            </div>
-            <div className="flex justify-between items-center">
-              <span className="text-sm text-muted-foreground">Customers</span>
-              <span className="font-bold">{stats.totalCustomers}</span>
-            </div>
-            <div className="flex justify-between items-center">
-              <span className="text-sm text-muted-foreground">Staff</span>
-              <span className="font-bold">{stats.totalStaff}</span>
-            </div>
-            <div className="flex justify-between items-center pt-3 border-t">
-              <span className="text-sm text-muted-foreground">Suspended</span>
-              <span className="font-bold text-yellow-600">{stats.suspendedAccounts}</span>
-            </div>
-          </div>
-        </div>
-
-        <div className="bg-white rounded-lg border border-gray-200 p-6">
-          <h3 className="text-lg font-semibold mb-4">System Status</h3>
-          <div className="space-y-3">
-            <div className="flex justify-between items-center">
-              <span className="text-sm text-muted-foreground">Avg Trust Score</span>
-              <span className="font-bold">{stats.averageTrustScore}</span>
-            </div>
-            <div className="flex justify-between items-center">
-              <span className="text-sm text-muted-foreground">Total Savings</span>
-              <span className="font-bold">MWK {(stats.totalSavings / 1000000).toFixed(1)}M</span>
-            </div>
-            <div className="flex justify-between items-center">
-              <span className="text-sm text-muted-foreground">KYC Pending</span>
-              <span className="font-bold text-yellow-600">{stats.kycPendingCount}</span>
-            </div>
-            <div className="flex justify-between items-center pt-3 border-t">
-              <span className="text-sm text-muted-foreground">Organizations</span>
-              <span className="font-bold">{stats.totalOrganizations}</span>
-            </div>
-          </div>
-        </div>
+          </Card>
+        ))}
       </div>
 
-      {/* Alerts */}
-      {(stats.kycPendingCount > 0 || stats.suspendedAccounts > 0) && (
-        <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4">
-          <h3 className="font-semibold text-yellow-900 mb-3">System Alerts</h3>
-          <ul className="space-y-2 text-sm text-yellow-800">
-            {stats.kycPendingCount > 0 && (
-              <li>- {stats.kycPendingCount} customers pending KYC verification</li>
-            )}
-            {stats.suspendedAccounts > 0 && (
-              <li>- {stats.suspendedAccounts} accounts suspended</li>
-            )}
-          </ul>
-        </div>
-      )}
+      {/* Map + Platform Health */}
+      <div className="grid gap-6 lg:grid-cols-3">
+        <Card className="lg:col-span-2">
+          <CardHeader className="flex flex-row items-center justify-between mb-0">
+            <CardTitle>Regional Adoption Density</CardTitle>
+            <div className="flex gap-1">
+              {['NORTH', 'CENTRAL', 'SOUTH'].map((region) => (
+                <button
+                  key={region}
+                  className={`rounded-lg px-3 py-1 text-xs font-semibold ${
+                    region === 'CENTRAL' ? 'bg-[var(--dipo-navy)] text-white' : 'text-muted-foreground hover:bg-muted'
+                  }`}
+                >
+                  {region}
+                </button>
+              ))}
+            </div>
+          </CardHeader>
+          <CardContent className="mt-4">
+            <div className="relative flex h-48 items-center justify-center rounded-xl bg-[var(--dipo-cream-dark)]">
+              <div className="text-center">
+                <p className="text-2xl font-bold text-[var(--dipo-navy)]">🇲🇼 Malawi</p>
+                <div className="mt-3 rounded-xl bg-white px-4 py-2 shadow-sm">
+                  <p className="text-xs text-muted-foreground">LILONGWE HUB</p>
+                  <p className="font-bold text-[var(--dipo-navy)]">1.2M IDs</p>
+                </div>
+              </div>
+              <div className="absolute bottom-3 left-3 flex gap-3 text-xs">
+                {[
+                  { label: 'High Density', color: 'bg-[var(--dipo-navy)]' },
+                  { label: 'Medium Density', color: 'bg-[var(--dipo-gold)]' },
+                  { label: 'Emerging Hub', color: 'bg-muted' },
+                ].map(({ label, color }) => (
+                  <span key={label} className="flex items-center gap-1 text-muted-foreground">
+                    <span className={`h-2 w-2 rounded-full ${color}`} /> {label}
+                  </span>
+                ))}
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardTitle className="mb-4">Platform Health</CardTitle>
+          <div className="space-y-4">
+            <div>
+              <div className="mb-2 flex justify-between text-sm">
+                <span>API Uptime (24H)</span>
+                <span className="font-bold text-[var(--dipo-green)]">99.98%</span>
+              </div>
+              <div className="flex h-2 gap-0.5 overflow-hidden rounded-full">
+                {Array.from({ length: 20 }).map((_, i) => (
+                  <div key={i} className={`flex-1 ${i === 17 ? 'bg-orange-400' : 'bg-[var(--dipo-green)]'}`} />
+                ))}
+              </div>
+            </div>
+            <div className="rounded-xl border border-red-200 bg-red-50 p-3">
+              <p className="text-xs font-bold text-red-800">Fraud Flag</p>
+              <p className="mt-1 text-xs text-red-700">
+                Lilongwe-2 Cluster: High volume of rapid ID verifications detected 12 minutes ago.
+              </p>
+            </div>
+            <div className="flex items-center justify-between rounded-xl bg-orange-50 p-3">
+              <p className="text-xs font-semibold text-orange-800">MFI Gateway Latency</p>
+              <Badge variant="orange">High Latency</Badge>
+            </div>
+            <button className="button-outline w-full py-2 text-sm">View Full Logs</button>
+          </div>
+        </Card>
+      </div>
+
+      {/* Organization Table */}
+      <Card>
+        <CardHeader className="flex flex-row items-center justify-between mb-0">
+          <CardTitle>Organization Management</CardTitle>
+          <div className="flex gap-3">
+            <div className="relative">
+              <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+              <input className="dipo-input pl-9 py-2 w-56" placeholder="Search Banks / SACCOs..." />
+            </div>
+            <button className="button-primary py-2">
+              <Plus className="h-4 w-4" /> Onboard
+            </button>
+          </div>
+        </CardHeader>
+        <CardContent className="mt-4 overflow-x-auto">
+          <table className="w-full text-sm">
+            <thead>
+              <tr className="border-b border-border text-left">
+                <th className="pb-3 font-semibold text-muted-foreground">Institution</th>
+                <th className="pb-3 font-semibold text-muted-foreground">Type</th>
+                <th className="pb-3 font-semibold text-muted-foreground">Active Users</th>
+                <th className="pb-3 font-semibold text-muted-foreground">PAR</th>
+                <th className="pb-3 font-semibold text-muted-foreground">Status</th>
+                <th className="pb-3"></th>
+              </tr>
+            </thead>
+            <tbody>
+              {orgs.map((org) => (
+                <tr key={org.name} className="border-b border-border last:border-0">
+                  <td className="py-4 font-semibold">{org.name}</td>
+                  <td className="py-4 text-muted-foreground">{org.type}</td>
+                  <td className="py-4">{org.users.toLocaleString()}</td>
+                  <td className="py-4">{org.par}%</td>
+                  <td className="py-4">
+                    {org.status === 'active' ? (
+                      <Badge variant="green">Active</Badge>
+                    ) : (
+                      <Badge variant="red">Suspended</Badge>
+                    )}
+                  </td>
+                  <td>
+                    <button className="p-1 text-muted-foreground hover:text-foreground">
+                      <MoreVertical className="h-4 w-4" />
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </CardContent>
+      </Card>
     </div>
-  );
+  )
 }

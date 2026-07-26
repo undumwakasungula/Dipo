@@ -1,15 +1,25 @@
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 to-green-50 p-4">
+    <div className="flex min-h-screen items-center justify-center bg-[var(--dipo-cream)] p-4">
       <div className="w-full max-w-md">
-        <div className="bg-white rounded-xl shadow-lg p-8">
+        <div className="rounded-2xl border border-border bg-white p-8 shadow-lg">
           <div className="mb-8 text-center">
-            <h1 className="text-3xl font-bold text-primary mb-2">DIPO</h1>
-            <p className="text-muted-foreground">Digital Identity & Financial Platform</p>
+            <h1
+              className="mb-2 text-4xl font-bold text-[var(--dipo-navy)]"
+              style={{ fontFamily: 'var(--font-playfair), Georgia, serif' }}
+            >
+              DIPO
+            </h1>
+            <p className="text-sm text-muted-foreground">
+              Building Financial Trust for Everyone
+            </p>
+            <p className="mt-1 text-xs text-[var(--dipo-gold)] font-medium uppercase tracking-widest">
+              Regulated by Reserve Bank of Malawi
+            </p>
           </div>
           {children}
         </div>
       </div>
     </div>
-  );
+  )
 }

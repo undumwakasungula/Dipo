@@ -131,54 +131,50 @@ export default function LoginPage() {
   return (
     <div className="space-y-6">
       {/* Login Method Selector */}
-      <div className="flex gap-2 border-b">
+      <div className="flex gap-1 border-b border-border">
         <button
           type="button"
           onClick={() => setLoginMethod('email')}
-          className={`flex-1 py-3 px-2 flex items-center justify-center gap-2 border-b-2 transition ${
+          className={`flex flex-1 items-center justify-center gap-2 border-b-2 py-3 px-2 text-sm font-medium transition ${
             loginMethod === 'email'
-              ? 'border-blue-600 text-blue-600'
-              : 'border-transparent text-gray-600 hover:text-gray-900'
+              ? 'border-[var(--dipo-navy)] text-[var(--dipo-navy)]'
+              : 'border-transparent text-muted-foreground hover:text-foreground'
           }`}
         >
-          <Mail className="w-4 h-4" />
-          <span className="text-sm font-medium">Email</span>
+          <Mail className="h-4 w-4" />
+          Email
         </button>
         <button
           type="button"
           onClick={() => setLoginMethod('phone_pin')}
-          className={`flex-1 py-3 px-2 flex items-center justify-center gap-2 border-b-2 transition ${
+          className={`flex flex-1 items-center justify-center gap-2 border-b-2 py-3 px-2 text-sm font-medium transition ${
             loginMethod === 'phone_pin'
-              ? 'border-blue-600 text-blue-600'
-              : 'border-transparent text-gray-600 hover:text-gray-900'
+              ? 'border-[var(--dipo-navy)] text-[var(--dipo-navy)]'
+              : 'border-transparent text-muted-foreground hover:text-foreground'
           }`}
         >
-          <Phone className="w-4 h-4" />
-          <span className="text-sm font-medium">Phone + PIN</span>
+          <Phone className="h-4 w-4" />
+          Phone + PIN
         </button>
         <button
           type="button"
-          onClick={() => {
-            setLoginMethod('otp');
-            setOtpSent(false);
-            setOtpCode('');
-          }}
-          className={`flex-1 py-3 px-2 flex items-center justify-center gap-2 border-b-2 transition ${
+          onClick={() => { setLoginMethod('otp'); setOtpSent(false); setOtpCode('') }}
+          className={`flex flex-1 items-center justify-center gap-2 border-b-2 py-3 px-2 text-sm font-medium transition ${
             loginMethod === 'otp'
-              ? 'border-blue-600 text-blue-600'
-              : 'border-transparent text-gray-600 hover:text-gray-900'
+              ? 'border-[var(--dipo-navy)] text-[var(--dipo-navy)]'
+              : 'border-transparent text-muted-foreground hover:text-foreground'
           }`}
         >
-          <Mail className="w-4 h-4" />
-          <span className="text-sm font-medium">OTP</span>
+          <Mail className="h-4 w-4" />
+          OTP
         </button>
         <button
           type="button"
           onClick={() => handleBioPayLogin()}
-          className="flex-1 py-3 px-2 flex items-center justify-center gap-2 border-b-2 border-transparent text-gray-600 hover:text-gray-900 transition"
+          className="flex flex-1 items-center justify-center gap-2 border-b-2 border-transparent py-3 px-2 text-sm font-medium text-muted-foreground transition hover:text-foreground"
         >
-          <Smartphone className="w-4 h-4" />
-          <span className="text-sm font-medium">BioPay</span>
+          <Smartphone className="h-4 w-4" />
+          BioPay
         </button>
       </div>
 
@@ -218,7 +214,7 @@ export default function LoginPage() {
             {loading ? 'Signing in...' : 'Sign In'}
           </button>
 
-          <Link href="/auth/forgot-password" className="text-sm text-primary font-medium hover:underline block text-center">
+          <Link href="/auth/forgot-password" className="block text-center text-sm font-medium text-[var(--dipo-navy)] hover:underline">
             Forgot password?
           </Link>
         </form>
@@ -337,7 +333,7 @@ export default function LoginPage() {
       <div className="text-center pt-4">
         <p className="text-sm text-muted-foreground">
           Don&apos;t have an account?{' '}
-          <Link href="/auth/signup" className="text-primary font-medium hover:underline">
+          <Link href="/auth/signup" className="font-medium text-[var(--dipo-navy)] hover:underline">
             Sign up
           </Link>
         </p>
