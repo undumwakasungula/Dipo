@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
+import Image from 'next/image'
 import { useAuth } from '@/lib/auth-context'
 import { useRouter } from 'next/navigation'
 import { db } from '@/lib/firebase'
@@ -160,24 +161,46 @@ export default function AdminDashboardPage() {
             </div>
           </CardHeader>
           <CardContent className="mt-4">
-            <div className="relative flex h-48 items-center justify-center rounded-xl bg-[var(--dipo-cream-dark)]">
-              <div className="text-center">
-                <p className="text-2xl font-bold text-[var(--dipo-navy)]">🇲🇼 Malawi</p>
-                <div className="mt-3 rounded-xl bg-white px-4 py-2 shadow-sm">
-                  <p className="text-xs text-muted-foreground">LILONGWE HUB</p>
-                  <p className="font-bold text-[var(--dipo-navy)]">1.2M IDs</p>
+            <div className="grid gap-4 lg:grid-cols-[1.4fr_0.9fr]">
+              <div className="relative overflow-hidden rounded-3xl bg-white/90 shadow-inner">
+                <div className="relative h-full overflow-hidden rounded-3xl">
+                  <Image
+                    src="/simple-flat-vector-illustration-of-the-map-silhoue.svg"
+                    alt="Regional adoption map"
+                    fill
+                    className="object-cover"
+                  />
+                </div>
+                <div className="absolute inset-x-0 bottom-0 mx-4 mb-4 flex flex-wrap gap-2 rounded-3xl bg-slate-950/80 px-3 py-2 text-xs text-white shadow-2xl backdrop-blur-sm">
+                  <span className="rounded-full bg-white/10 px-2 py-1">Lilongwe Hub</span>
+                  <span className="rounded-full bg-white/10 px-2 py-1">Growth Corridor</span>
+                  <span className="rounded-full bg-white/10 px-2 py-1">High Adoption</span>
                 </div>
               </div>
-              <div className="absolute bottom-3 left-3 flex gap-3 text-xs">
-                {[
-                  { label: 'High Density', color: 'bg-[var(--dipo-navy)]' },
-                  { label: 'Medium Density', color: 'bg-[var(--dipo-gold)]' },
-                  { label: 'Emerging Hub', color: 'bg-muted' },
-                ].map(({ label, color }) => (
-                  <span key={label} className="flex items-center gap-1 text-muted-foreground">
-                    <span className={`h-2 w-2 rounded-full ${color}`} /> {label}
-                  </span>
-                ))}
+
+              <div className="space-y-3">
+                <div className="rounded-3xl bg-white/90 p-4 shadow-sm">
+                  <p className="text-xs uppercase tracking-[0.2em] text-muted-foreground">Primary adoption center</p>
+                  <p className="mt-2 text-lg font-semibold text-[var(--dipo-navy)]">Lilongwe</p>
+                  <p className="mt-1 text-sm text-muted-foreground">1.2M verified digital identities with rapid expansion across the central belt.</p>
+                </div>
+                <div className="rounded-3xl bg-white/90 p-4 shadow-sm">
+                  <p className="text-xs uppercase tracking-[0.2em] text-muted-foreground">Emerging hotspot</p>
+                  <p className="mt-2 text-lg font-semibold text-[var(--dipo-navy)]">Southern Corridor</p>
+                  <p className="mt-1 text-sm text-muted-foreground">Fastest onboarding growth in Q2, supported by local partner networks.</p>
+                </div>
+                <div className="flex flex-wrap gap-2 text-xs text-muted-foreground">
+                  {[
+                    { label: 'High Density', color: 'bg-[var(--dipo-navy)]' },
+                    { label: 'Medium Density', color: 'bg-[var(--dipo-gold)]' },
+                    { label: 'Emerging Hub', color: 'bg-muted' },
+                  ].map(({ label, color }) => (
+                    <span key={label} className="flex items-center gap-2 rounded-full bg-white/80 px-3 py-2 shadow-sm">
+                      <span className={`h-2.5 w-2.5 rounded-full ${color}`} />
+                      {label}
+                    </span>
+                  ))}
+                </div>
               </div>
             </div>
           </CardContent>
