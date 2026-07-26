@@ -18,3 +18,5 @@ node_modules
 .IMPLEMENTATION_REPORT.md
 .SETUP.md
 .TESTING_GUIDE.md
+
+*.md
