@@ -1,3 +1,5 @@
+import Image from "next/image"
+
 export function HeroBackground() {
   return (
     <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden>
@@ -7,14 +9,22 @@ export function HeroBackground() {
       <div className="dipo-orb absolute bottom-0 left-1/3 h-64 w-64 rounded-full bg-[var(--dipo-green)]/5 blur-3xl" />
 
       {/* Grid pattern */}
-      <svg className="absolute inset-0 h-full w-full opacity-[0.03]" xmlns="http://www.w3.org/2000/svg">
+      <Image
+          src={'seamless-abstract-background-pattern-for-a-fintech.svg'}
+          alt={'Background pattern'}
+          width={800}
+          height={800}
+          className="h-full w-full object-cover opacity-5"
+          priority
+        />
+      {/* <svg className="absolute inset-0 h-full w-full opacity-[0.03]" xmlns="http://www.w3.org/2000/svg">
         <defs>
           <pattern id="dipo-grid" width="40" height="40" patternUnits="userSpaceOnUse">
             <path d="M 40 0 L 0 0 0 40" fill="none" stroke="var(--dipo-navy)" strokeWidth="1" />
           </pattern>
         </defs>
         <rect width="100%" height="100%" fill="url(#dipo-grid)" />
-      </svg>
+      </svg> */}
 
       {/* Floating decorative shapes */}
       <svg className="dipo-float absolute right-[10%] top-[20%] h-16 w-16 opacity-20" viewBox="0 0 64 64" fill="none">

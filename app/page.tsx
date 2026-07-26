@@ -1,6 +1,7 @@
 'use client'
 
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
+import Image from 'next/image'
 import { useRouter } from 'next/navigation'
 import { useAuth } from '@/lib/auth-context'
 import Link from 'next/link'
@@ -19,59 +20,92 @@ import {
   TrendingUp,
   Globe,
 } from 'lucide-react'
-import { TrustGauge } from '@/components/dashboard/trust-gauge'
 import { Badge } from '@/components/ui/badge'
 import { Card } from '@/components/ui/card'
-import { FadeIn, Float } from '@/components/ui/motion'
+import { FadeIn } from '@/components/ui/motion'
 import { IconBox } from '@/components/ui/icon-box'
 import { AnimatedBars } from '@/components/ui/animated-chart'
 import { HeroBackground, PartnerLogo, TrustShieldIllustration } from '@/components/illustrations/decorations'
 import Logo from '@/components/ui/logo'
+import HeroShowcase from '@/components/ui/hero-showcase'
 
 const FEATURES = [
   {
     title: "The 'One Identity' Protocol",
     desc: 'One DIPO ID connects your mobile money history, savings group contributions, and utility payments into a single trusted financial profile.',
-    icon: IdCard,
-    variant: 'navy' as const,
-    checklist: [
-      { label: 'Airtel Money History', done: true },
-      { label: 'Village Savings Group', done: true },
-      { label: 'Utility Bill (Escom)', done: false },
-    ],
+    imageSrc: '/a-unified-di.svg',
+    eyebrow: 'Identity layer',
+    chip: 'One ID',
+    points: ['Airtel Money history', 'Savings group activity', 'Utility verification'],
+    accent: 'from-[#0f2b4d] via-[#163a66] to-[#d9b95b]',
+    panelClass: 'bg-[#f4f7fb]',
+    textClass: 'text-[#0f2b4d]',
   },
   {
     title: 'AI-Driven Trust',
     desc: 'Our AI engine continuously evaluates savings consistency, repayment history, and identity verification to generate your Trust Score.',
-    icon: Sparkles,
-    variant: 'brown' as const,
-    isChart: true,
+    imageSrc: '/a-rising-trust-score-g.svg',
+    eyebrow: 'Smart intelligence',
+    chip: 'Live scoring',
+    points: ['Behavioral insights', 'Adaptive risk signals', 'Real-time score updates'],
+    accent: 'from-[#d9b95b] via-[#f5e3a9] to-[#fff9e8]',
+    panelClass: 'bg-[#fff9e8]',
+    textClass: 'text-[#8c6620]',
   },
   {
     title: 'Marketplace',
-    desc: 'Access fertilizer loans, SME capital, and salary advances tailored to your Trust Score.',
-    icon: ShoppingBag,
-    variant: 'cream' as const,
+    desc: 'Access fertilizer loans, SME capital, and salary advances tailored to your Trust Score and local needs.',
+    imageSrc: '/a-loan-mark.png',
+    eyebrow: 'Opportunity hub',
+    chip: 'Open access',
+    points: ['Tailored financial offers', 'Fast onboarding', 'Local-first lending'],
+    accent: 'from-[#26453a] via-[#3d6c5d] to-[#b7d8c8]',
+    panelClass: 'bg-[#f5fbf7]',
+    textClass: 'text-[#26453a]',
     link: '/dashboard/loan-marketplace',
   },
   {
     title: 'Regulated & Secure',
-    desc: 'Regulated by the Reserve Bank of Malawi. Military-grade AES-256 encryption protects every transaction and identity document.',
-    icon: Shield,
-    variant: 'green' as const,
-    isShield: true,
+    desc: 'Regulated by the Reserve Bank of Malawi with layered protections that keep every identity document and transaction secure.',
+    imageSrc: '/regulated-a.png',
+    eyebrow: 'Trusted infrastructure',
+    chip: 'Secure by design',
+    points: ['Encrypted transactions', 'Compliance-first controls', 'Protected identity records'],
+    accent: 'from-[#1f5d4a] via-[#2f7f5d] to-[#96d2b4]',
+    panelClass: 'bg-[#f4fcf7]',
+    textClass: 'text-[#1f5d4a]',
   },
 ]
 
 export default function HomePage() {
   const { user, loading } = useAuth()
   const router = useRouter()
+  const [activeFeatureIndex, setActiveFeatureIndex] = useState(0)
 
   useEffect(() => {
     if (!loading && user) {
       router.push('/dashboard')
     }
   }, [user, loading, router])
+
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      setActiveFeatureIndex((current) => (current + 1) % FEATURES.length)
+    }, 5000)
+
+    return () => window.clearInterval(timer)
+  }, [])
+
+  const activeFeature = FEATURES[activeFeatureIndex]
+  const isReversed = activeFeatureIndex % 2 === 1
+
+  const goToPrevious = () => {
+    setActiveFeatureIndex((current) => (current - 1 + FEATURES.length) % FEATURES.length)
+  }
+
+  const goToNext = () => {
+    setActiveFeatureIndex((current) => (current + 1) % FEATURES.length)
+  }
 
   return (
     <div className="relative min-h-screen overflow-hidden bg-[var(--dipo-cream)]">
@@ -153,54 +187,7 @@ export default function HomePage() {
           </FadeIn>
 
           <FadeIn direction="left" delay={200}>
-            <div className="relative">
-              <div className="absolute -inset-4 rounded-3xl bg-gradient-to-br from-[var(--dipo-navy)]/5 to-[var(--dipo-gold)]/5 blur-xl" />
-              <Card hover className="relative z-10 overflow-hidden">
-                <div className="absolute right-0 top-0 h-32 w-32 rounded-full bg-[var(--dipo-gold)]/10 blur-2xl" />
-                <p className="dipo-section-label mb-4">Trust Performance</p>
-                <div className="flex flex-col items-center">
-                  <TrustGauge score={782} maxScore={1000} size="lg" tier="Platinum Tier" />
-                  <div className="mt-4 flex items-center gap-2 text-sm text-[var(--dipo-green)]">
-                    <CheckCircle2 className="h-4 w-4 animate-pulse" />
-                    <span className="font-medium">High Fidelity</span>
-                  </div>
-                </div>
-                <div className="relative mt-6 overflow-hidden rounded-xl bg-[var(--dipo-cream-dark)] p-4">
-                  <div className="dipo-shimmer absolute inset-0 opacity-30" />
-                  <p className="relative mb-1 text-xs font-semibold uppercase tracking-widest text-[var(--dipo-gold)]">
-                    <Sparkles className="mr-1 inline h-3 w-3" /> DIPO AI Insight
-                  </p>
-                  <p className="relative text-sm text-muted-foreground italic">
-                    &ldquo;Your liquidity score increased 14 points this month due to consistent VSLA
-                    contributions and on-time loan repayments.&rdquo;
-                  </p>
-                </div>
-              </Card>
-
-              <Float className='z-20 absolute -bottom-6 right-4 lg:-bottom-8 lg:-right-8'>
-                <Card hover className="w-56 shadow-xl dipo-slide-in-right" style={{ animationDelay: '0.5s' }}>
-                  <p className="dipo-section-label mb-3">Digital Identity</p>
-                  <div className="flex items-center gap-3">
-                    <div className="flex h-12 w-12 items-center justify-center rounded-full bg-gradient-to-br from-[var(--dipo-navy)] to-[var(--dipo-navy-light)] text-sm font-bold text-white shadow-md">
-                      MK
-                    </div>
-                    <div>
-                      <p className="text-sm font-semibold">Maliko Kumwenda</p>
-                      <p className="text-xs text-muted-foreground">DIPO-MW-AB12-CD34</p>
-                    </div>
-                  </div>
-                  <div className="mt-3">
-                    <div className="mb-1 flex justify-between text-xs">
-                      <span className="text-muted-foreground">Verified</span>
-                      <span className="font-semibold text-[var(--dipo-green)]">92%</span>
-                    </div>
-                    <div className="h-2 overflow-hidden rounded-full bg-muted">
-                      <div className="dipo-progress-grow h-full rounded-full bg-gradient-to-r from-[var(--dipo-green)] to-[var(--dipo-navy)]" style={{ width: '92%' }} />
-                    </div>
-                  </div>
-                </Card>
-              </Float>
-            </div>
+            <HeroShowcase />
           </FadeIn>
         </div>
       </section>
@@ -210,10 +197,17 @@ export default function HomePage() {
         <div className="mx-auto max-w-7xl px-6 text-center">
           <FadeIn>
             <p className="dipo-section-label mb-8">Trusted by Leading Malawian Institutions</p>
-            <div className="flex flex-wrap items-center justify-center gap-10 md:gap-16">
-              {['Airtel Money', 'TNM Mpamba', 'National Bank', 'FDH Bank'].map((partner, i) => (
-                <FadeIn key={partner} delay={i * 100}>
-                  <PartnerLogo name={partner} />
+            <div className="flex flex-wrap items-center justify-center gap-5 md:gap-8">
+              {[
+                { name: 'Airtel Money', src: '/partners/airtel.png' },
+                { name: 'Mpamba', src: '/partners/mpamba.png' },
+                { name: 'National Bank', src: '/partners/nationalbank.png' },
+                { name: 'FDH Bank', src: '/partners/fdh bank.png' },
+              ].map((partner, i) => (
+                <FadeIn key={partner.name} delay={i * 100}>
+                  <div className="flex h-24 w-32 items-center justify-center rounded-2xl border border-border bg-white/90 p-3 shadow-sm transition-transform duration-300 hover:-translate-y-1 hover:shadow-md">
+                    <img src={partner.src} alt={partner.name} className="max-h-full max-w-full object-contain" />
+                  </div>
                 </FadeIn>
               ))}
             </div>
@@ -234,106 +228,140 @@ export default function HomePage() {
             One registration. One identity. One Trust Score. Many financial opportunities.
           </p>
         </FadeIn>
-        <div className="grid gap-6 md:grid-cols-2">
-          {FEATURES.map((feature, i) => (
-            <FadeIn key={feature.title} delay={i * 120}>
-              {feature.title.includes('AI') ? (
-                <Card variant="brown" hover className="group h-full">
-                  <div className="flex items-start justify-between">
-                    <div>
-                      <div className="mb-4 flex items-center gap-3">
-                        <IconBox icon={feature.icon} variant="brown" animate />
-                        <h3 className="text-xl font-bold">{feature.title}</h3>
-                      </div>
-                      <p className="text-sm opacity-80 leading-relaxed">{feature.desc}</p>
-                    </div>
+        <div className="space-y-4">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div className="text-sm font-semibold uppercase tracking-[0.28em] text-dipo-navy/80">
+              Featured capability • {activeFeatureIndex + 1}/{FEATURES.length}
+            </div>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={goToPrevious}
+                className="flex h-10 w-10 items-center justify-center rounded-full border border-border bg-white text-dipo-navy shadow-sm transition hover:-translate-y-0.5"
+                aria-label="Previous feature"
+              >
+                ←
+              </button>
+              <button
+                type="button"
+                onClick={goToNext}
+                className="flex h-10 w-10 items-center justify-center rounded-full border border-border bg-white text-dipo-navy shadow-sm transition hover:-translate-y-0.5"
+                aria-label="Next feature"
+              >
+                →
+              </button>
+            </div>
+          </div>
+
+          <FadeIn key={activeFeature.title} delay={120}>
+            <div className="overflow-hidden rounded-md border border-border/70 bg-white/90 shadow-[0_20px_70px_rgba(15,43,77,0.08)]">
+              <div className="grid lg:grid-cols-2">
+                <div className={`relative overflow-hidden p-6 sm:p-8 lg:p-10 ${isReversed ? 'lg:order-2' : ''}`}>
+                  <div className={`absolute inset-0 bg-gradient-to-br ${activeFeature.accent}`} />
+                  <div className={`absolute inset-0 ${activeFeature.panelClass}`} />
+                  <div className="relative flex h-full min-h-[260px] items-center justify-center rounded-[24px] border border-white/60 bg-white/70 p-4 backdrop-blur-sm">
+                    <Image
+                      src={activeFeature.imageSrc}
+                      alt={activeFeature.title}
+                      width={720}
+                      height={560}
+                      className="h-full max-h-[280px] w-full object-contain"
+                    />
                   </div>
-                  <div className="mt-8">
-                    <p className="mb-3 text-xs font-semibold uppercase tracking-widest opacity-70">
-                      Real-Time Risk Assessment
-                    </p>
-                    <AnimatedBars values={[40, 65, 55, 80, 70, 90, 85]} />
-                  </div>
-                </Card>
-              ) : feature.isShield ? (
-                <Card variant="green" hover className="group h-full">
-                  <div className="flex items-start gap-4">
-                    <TrustShieldIllustration className="h-16 w-16 shrink-0" />
-                    <div>
-                      <h3 className="mb-2 text-xl font-bold">{feature.title}</h3>
-                      <p className="text-sm opacity-90 leading-relaxed">{feature.desc}</p>
-                    </div>
-                  </div>
-                </Card>
-              ) : feature.checklist ? (
-                <Card hover className="group h-full">
+                </div>
+
+                <div className={`flex flex-col justify-center p-6 sm:p-8 lg:p-10 ${isReversed ? 'lg:order-1' : ''}`}>
                   <div className="mb-4 flex items-center gap-3">
-                    <IconBox icon={feature.icon} variant={feature.variant} animate />
-                    <h3 className="text-xl font-bold text-[var(--dipo-navy)]">{feature.title}</h3>
+                    <span className={`rounded-full px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.24em] ${activeFeature.textClass} bg-white/80`}>
+                      {activeFeature.eyebrow}
+                    </span>
+                    <span className="rounded-full border border-dipo-navy/10 bg-dipo-cream-dark px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.24em] text-dipo-navy">
+                      {activeFeature.chip}
+                    </span>
                   </div>
-                  <p className="mb-6 text-sm text-muted-foreground leading-relaxed">{feature.desc}</p>
-                  <div className="space-y-3">
-                    {feature.checklist.map(({ label, done }) => (
-                      <div key={label} className="flex items-center gap-3 rounded-xl bg-[var(--dipo-cream-dark)] px-4 py-3 transition-colors hover:bg-[var(--dipo-cream-dark)]/80">
-                        {done ? (
-                          <CheckCircle2 className="h-4 w-4 text-[var(--dipo-green)]" />
-                        ) : (
-                          <Loader2 className="h-4 w-4 animate-spin text-[var(--dipo-gold)]" />
-                        )}
-                        <span className="text-sm font-medium">{label}</span>
+                  <h3 className="mb-3 text-2xl font-semibold text-dipo-navy">{activeFeature.title}</h3>
+                  <p className="max-w-xl text-sm leading-7 text-muted-foreground">{activeFeature.desc}</p>
+
+                  <div className="mt-6 grid gap-3 sm:grid-cols-2">
+                    {activeFeature.points.map((point) => (
+                      <div key={point} className="flex items-center gap-2 rounded-2xl border border-border/70 bg-dipo-cream-dark/70 px-3 py-3 text-sm text-muted-foreground">
+                        <CheckCircle2 className="h-4 w-4 shrink-0 text-dipo-green" />
+                        <span>{point}</span>
                       </div>
                     ))}
                   </div>
-                </Card>
-              ) : (
-                <Card hover className="group h-full">
-                  <div className="flex items-start gap-4">
-                    <IconBox icon={feature.icon} variant={feature.variant} animate />
-                    <div>
-                      <h3 className="mb-2 text-xl font-bold text-[var(--dipo-navy)]">{feature.title}</h3>
-                      <p className="text-sm text-muted-foreground">{feature.desc}</p>
-                      {feature.link && (
-                        <Link
-                          href={feature.link}
-                          className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-[var(--dipo-navy)] transition-all hover:gap-2"
-                        >
-                          Explore Hub <ArrowRight className="h-4 w-4" />
-                        </Link>
-                      )}
-                    </div>
-                  </div>
-                </Card>
-              )}
-            </FadeIn>
-          ))}
+
+                  {activeFeature.link && (
+                    <Link
+                      href={activeFeature.link}
+                      className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-dipo-navy transition-all hover:gap-3"
+                    >
+                      Explore the hub <ArrowRight className="h-4 w-4" />
+                    </Link>
+                  )}
+                </div>
+              </div>
+            </div>
+          </FadeIn>
+
+          <div className="flex justify-center gap-2">
+            {FEATURES.map((feature, index) => (
+              <button
+                key={feature.title}
+                type="button"
+                onClick={() => setActiveFeatureIndex(index)}
+                className={`h-2.5 rounded-full transition-all ${index === activeFeatureIndex ? 'w-8 bg-dipo-navy' : 'w-2.5 bg-dipo-navy/25'}`}
+                aria-label={`Go to ${feature.title}`}
+              />
+            ))}
+          </div>
         </div>
       </section>
 
       {/* CTA */}
-      <section className="relative mx-auto max-w-7xl px-6 pb-20">
-        <FadeIn>
-          <div className="relative overflow-hidden rounded-3xl border border-border bg-white px-8 py-16 text-center shadow-sm">
-            <div className="absolute -left-20 -top-20 h-64 w-64 rounded-full bg-[var(--dipo-navy)]/5 blur-3xl" />
-            <div className="absolute -bottom-16 -right-16 h-48 w-48 rounded-full bg-[var(--dipo-gold)]/10 blur-3xl" />
-            <div className="relative mx-auto mb-6 flex justify-center">
-              <IconBox icon={Users} variant="gold" size="lg" />
-            </div>
-            <h2
-              className="relative mb-4 text-3xl font-bold text-[var(--dipo-charcoal)] md:text-4xl"
-              style={{ fontFamily: 'var(--font-playfair), Georgia, serif' }}
-            >
-              Start your journey to financial freedom today
-            </h2>
-            <p className="relative mx-auto mb-8 max-w-xl text-muted-foreground">
-              Complete your 5-minute identity verification and begin building your Trust Score across
-              Malawi&apos;s financial ecosystem.
-            </p>
-            <Link href="/auth/signup" className="button-primary relative px-10 py-3.5 text-base group">
-              Create Your DIPO Identity
-              <ArrowRight className="h-5 w-5 transition-transform group-hover:translate-x-1" />
-            </Link>
-          </div>
-        </FadeIn>
+      <section className=" relative border-y border-border bg-dipo-navy/70 py-12 backdrop-blur-sm">
+        <div className="relative mx-auto max-w-7xl px-6 pb-20">
+            <FadeIn>
+              <div className="relative overflow-hidden rounded-md border border-border/70 bg-white/80 shadow-[0_24px_80px_rgba(15,43,77,0.1)] pt-16">
+                <div className="absolute inset-0 bg-gradient-to-br from-dipo-navy/10 via-white to-dipo-gold/10" />
+          
+                <div className="absolute -bottom-16 -right-16 h-48 w-48 rounded-full bg-dipo-gold/10 blur-3xl" />
+                <div className="grid items-center gap-10 p-8 md:p-10 lg:grid-cols-[1.1fr_0.9fr] lg:p-12">
+                  <div className="relative z-10 text-center lg:text-left">
+                    <div className="mb-5 inline-flex items-center rounded-full border border-dipo-navy/10 bg-dipo-cream-dark px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.24em] text-dipo-navy">
+                      Join the movement
+                    </div>
+                    <h2
+                      className="mb-4 text-3xl font-bold text-dipo-charcoal md:text-4xl"
+                      style={{ fontFamily: 'var(--font-playfair), Georgia, serif' }}
+                    >
+                      Start your journey to financial freedom today
+                    </h2>
+                    <p className="mx-auto mb-8 max-w-xl text-sm leading-7 text-muted-foreground lg:mx-0">
+                      Complete your 5-minute identity verification and begin building your Trust Score across
+                      Malawi&apos;s financial ecosystem.
+                    </p>
+                    <Link href="/auth/signup" className="button-primary relative inline-flex items-center gap-2 px-10 py-3.5 text-base group">
+                      Create Your DIPO Identity
+                      <ArrowRight className="h-5 w-5 transition-transform group-hover:translate-x-1" />
+                    </Link>
+                  </div>
+
+                  <div className="relative z-10">
+                    <div className="overflow-hidden rounded-[24px] border border-white/70 bg-white/80 p-3 shadow-lg backdrop-blur-sm">
+                      <Image
+                        src="/a-happy-malawian-marke.svg"
+                        alt="Happy Malawian market illustration"
+                        width={720}
+                        height={560}
+                        className="h-full w-full rounded-[18px] object-cover"
+                      />
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </FadeIn>
+        </div>
       </section>
 
       {/* Footer */}
@@ -342,7 +370,7 @@ export default function HomePage() {
           <div className="flex items-center gap-3">
             <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--dipo-navy)] text-xs font-bold text-white">D</div>
             <span className="text-sm text-muted-foreground">
-              © 2024 DIPO Malawi. Regulated by Reserve Bank of Malawi.
+              © {new Date().getFullYear()} DIPO Malawi. Regulated by Reserve Bank of Malawi.
             </span>
           </div>
           <div className="flex flex-wrap items-center gap-4 text-sm text-muted-foreground">
