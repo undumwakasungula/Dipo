@@ -9,9 +9,9 @@ interface BadgeProps extends React.HTMLAttributes<HTMLSpanElement> {
 export function Badge({ className, variant = 'default', children, ...props }: BadgeProps) {
   const variants: Record<BadgeVariant, string> = {
     default: 'bg-muted text-muted-foreground',
-    gold: 'bg-[#f5ead8] text-[var(--dipo-gold)]',
-    green: 'bg-[var(--dipo-green-light)] text-[var(--dipo-green)]',
-    navy: 'bg-[#e6eef5] text-[var(--dipo-navy)]',
+    gold: 'bg-[#f5ead8] text-dipo-gold',
+    green: 'bg-dipo-green-light text-dipo-green',
+    navy: 'bg-[#e6eef5] text-dipo-navy',
     orange: 'bg-orange-50 text-orange-700',
     red: 'bg-red-50 text-red-700',
     outline: 'border border-border bg-transparent text-muted-foreground',

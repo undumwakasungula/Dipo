@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { useAuth } from '@/lib/auth-context';
 import { toast } from 'sonner';
 import { validateRegistrationForm, formatPhoneNumber } from '@/lib/validation';
+import { CheckCircle2, CircleDashed, ShieldCheck, Sparkles } from 'lucide-react';
 
 const malawiDistricts = [
   'Lilongwe', 'Blantyre', 'Mzuzu', 'Kasungu', 'Nkhata Bay', 'Ntchisi',
@@ -108,10 +109,31 @@ export default function SignupPage() {
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
+      <div className="mb-4 rounded-2xl border border-dipo-gold/20 bg-dipo-cream-dark p-3">
+        <div className="flex items-center gap-2 text-sm font-semibold text-dipo-navy">
+          <ShieldCheck className="h-4 w-4 text-dipo-gold" />
+          Start your trusted DIPO profile
+        </div>
+        <p className="mt-1 text-xs text-muted-foreground">A few details now unlock a smoother journey across savings, loans, and verification.</p>
+      </div>
+
       {/* Progress indicator */}
-      <div className="flex gap-2 mb-6">
-        <div className={`flex-1 h-1 rounded ${step >= 1 ? 'bg-blue-600' : 'bg-gray-200'}`}></div>
-        <div className={`flex-1 h-1 rounded ${step >= 2 ? 'bg-blue-600' : 'bg-gray-200'}`}></div>
+      <div className="mb-6 grid gap-2 sm:grid-cols-2">
+        {[{ id: 1, label: 'Create account', caption: 'Secure sign-in' }, { id: 2, label: 'Personal details', caption: 'Identity & profile' }].map((item) => {
+          const completed = step > item.id || step === 2 && item.id === 2
+          const active = step === item.id
+          return (
+            <div key={item.id} className={`flex items-center gap-2 rounded-xl border px-3 py-2 ${completed ? 'border-dipo-green/25 bg-dipo-green-light' : active ? 'border-dipo-navy/20 bg-dipo-cream-dark' : 'border-border bg-white'}`}>
+              <div className={`flex h-8 w-8 items-center justify-center rounded-full ${completed ? 'bg-dipo-green text-white' : active ? 'bg-dipo-navy text-white' : 'bg-muted text-muted-foreground'}`}>
+                {completed ? <CheckCircle2 className="h-4 w-4" /> : <CircleDashed className="h-4 w-4" />}
+              </div>
+              <div>
+                <p className="text-xs font-semibold text-foreground">{item.label}</p>
+                <p className="text-[11px] text-muted-foreground">{item.caption}</p>
+              </div>
+            </div>
+          )
+        })}
       </div>
 
       {/* Step 1: Basic Information */}

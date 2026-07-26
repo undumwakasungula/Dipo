@@ -1,5 +1,6 @@
 'use client'
 
+import { useEffect, useState } from 'react'
 import { cn } from '@/lib/utils'
 
 interface TrustGaugeProps {
@@ -9,6 +10,7 @@ interface TrustGaugeProps {
   tier?: string
   riskLevel?: string
   className?: string
+  animate?: boolean
 }
 
 export function TrustGauge({
@@ -18,10 +20,22 @@ export function TrustGauge({
   tier,
   riskLevel,
   className,
+  animate = true,
 }: TrustGaugeProps) {
+  const [mounted, setMounted] = useState(false)
+
+  useEffect(() => {
+    if (animate) {
+      const t = setTimeout(() => setMounted(true), 100)
+      return () => clearTimeout(t)
+    }
+    setMounted(true)
+  }, [animate])
+
   const percentage = Math.min((score / maxScore) * 100, 100)
   const circumference = 2 * Math.PI * 45
-  const strokeDashoffset = circumference - (percentage / 100) * circumference * 0.75
+  const targetOffset = circumference - (percentage / 100) * circumference * 0.75
+  const strokeDashoffset = mounted ? targetOffset : circumference
 
   const sizes = {
     sm: { wrapper: 'w-24 h-24', text: 'text-xl', sub: 'text-[10px]' },
@@ -34,7 +48,9 @@ export function TrustGauge({
   return (
     <div className={cn('flex flex-col items-center', className)}>
       <div className={cn('relative', s.wrapper)}>
-        <svg className="w-full h-full -rotate-[135deg]" viewBox="0 0 100 100">
+        {/* Glow ring */}
+        <div className="absolute inset-2 rounded-full bg-[var(--dipo-navy)]/5 dipo-pulse-glow opacity-50" />
+        <svg className="relative w-full h-full -rotate-[135deg]" viewBox="0 0 100 100">
           <circle
             cx="50"
             cy="50"
@@ -50,16 +66,22 @@ export function TrustGauge({
             cy="50"
             r="45"
             fill="none"
-            stroke="var(--dipo-navy)"
+            stroke="url(#gaugeGradient)"
             strokeWidth="8"
             strokeDasharray={`${circumference * 0.75} ${circumference}`}
             strokeDashoffset={strokeDashoffset}
             strokeLinecap="round"
-            className="transition-all duration-700"
+            className="transition-all duration-[1.5s] ease-out"
           />
+          <defs>
+            <linearGradient id="gaugeGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stopColor="var(--dipo-navy)" />
+              <stop offset="100%" stopColor="var(--dipo-green)" />
+            </linearGradient>
+          </defs>
         </svg>
-        <div className="absolute inset-0 flex flex-col items-center justify-center">
-          <span className={cn('font-bold text-[var(--dipo-navy)]', s.text)}>{score}</span>
+        <div className={cn('absolute inset-0 flex flex-col items-center justify-center', mounted && 'dipo-scale-in')}>
+          <span className={cn('font-bold text-[var(--dipo-navy)]', s.text)}>{mounted ? score : 0}</span>
           {riskLevel && (
             <span className={cn('font-medium text-muted-foreground uppercase', s.sub)}>
               {riskLevel}
@@ -68,7 +90,9 @@ export function TrustGauge({
         </div>
       </div>
       {tier && (
-        <span className="mt-2 dipo-badge-gold">{tier}</span>
+        <span className={cn('mt-2 dipo-badge-gold', mounted && 'dipo-animate-in')} style={{ animationDelay: '0.8s' }}>
+          {tier}
+        </span>
       )}
     </div>
   )

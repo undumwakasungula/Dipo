@@ -119,19 +119,19 @@
 /* DIPO Utility Classes */
 @layer components {
   .button-primary {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-[var(--dipo-navy)] px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-all hover:bg-[var(--dipo-navy-light)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--dipo-navy)] focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50;
+    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-dipo-navy px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-all hover:bg-dipo-navy-light focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dipo-navy focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50;
   }
 
   .button-outline {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl border-2 border-[var(--dipo-navy)] bg-transparent px-5 py-2.5 text-sm font-semibold text-[var(--dipo-navy)] transition-all hover:bg-[var(--dipo-navy)] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--dipo-navy)] focus-visible:ring-offset-2;
+    @apply inline-flex items-center justify-center gap-2 rounded-xl border-2 border-dipo-navy bg-transparent px-5 py-2.5 text-sm font-semibold text-dipo-navy transition-all hover:bg-dipo-navy hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dipo-navy focus-visible:ring-offset-2;
   }
 
   .button-gold {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-[var(--dipo-gold)] px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-all hover:bg-[var(--dipo-gold-light)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--dipo-gold)] focus-visible:ring-offset-2;
+    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-dipo-gold px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-all hover:bg-dipo-gold-light focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dipo-gold focus-visible:ring-offset-2;
   }
 
   .button-green {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-[var(--dipo-green)] px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-all hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--dipo-green)] focus-visible:ring-offset-2;
+    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-dipo-green px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-all hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dipo-green focus-visible:ring-offset-2;
   }
 
   .card {
@@ -147,15 +147,15 @@
   }
 
   .dipo-badge-gold {
-    @apply inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold uppercase tracking-wide bg-[#f5ead8] text-[var(--dipo-gold)];
+    @apply inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold uppercase tracking-wide bg-[#f5ead8] text-dipo-gold;
   }
 
   .dipo-badge-green {
-    @apply inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold uppercase tracking-wide bg-[var(--dipo-green-light)] text-[var(--dipo-green)];
+    @apply inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold uppercase tracking-wide bg-dipo-green-light text-dipo-green;
   }
 
   .dipo-badge-navy {
-    @apply inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold uppercase tracking-wide bg-[#e6eef5] text-[var(--dipo-navy)];
+    @apply inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold uppercase tracking-wide bg-[#e6eef5] text-dipo-navy;
   }
 
   .dipo-section-label {
@@ -163,15 +163,15 @@
   }
 
   .dipo-input {
-    @apply w-full rounded-xl border border-border bg-white px-4 py-2.5 text-sm transition-colors placeholder:text-muted-foreground focus:border-[var(--dipo-navy)] focus:outline-none focus:ring-2 focus:ring-[var(--dipo-navy)]/20;
+    @apply w-full rounded-xl border border-border bg-white px-4 py-2.5 text-sm transition-colors placeholder:text-muted-foreground focus:border-dipo-navy focus:outline-none focus:ring-2 focus:ring-dipo-navy/20;
   }
 
   .input {
-    @apply w-full rounded-xl border border-border bg-white px-4 py-2.5 text-sm transition-colors placeholder:text-muted-foreground focus:border-[var(--dipo-navy)] focus:outline-none focus:ring-2 focus:ring-[var(--dipo-navy)]/20;
+    @apply w-full rounded-xl border border-border bg-white px-4 py-2.5 text-sm transition-colors placeholder:text-muted-foreground focus:border-dipo-navy focus:outline-none focus:ring-2 focus:ring-dipo-navy/20;
   }
 
   .button-secondary {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-border bg-white px-5 py-2.5 text-sm font-semibold text-foreground transition-all hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--dipo-navy)] focus-visible:ring-offset-2;
+    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-border bg-white px-5 py-2.5 text-sm font-semibold text-foreground transition-all hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dipo-navy focus-visible:ring-offset-2;
   }
 
   .dipo-sidebar-link {
@@ -179,6 +179,168 @@
   }
 
   .dipo-sidebar-link-active {
-    @apply flex items-center gap-3 rounded-xl bg-[var(--dipo-gold)] px-4 py-2.5 text-sm font-medium text-white shadow-sm;
+    @apply flex items-center gap-3 rounded-xl bg-dipo-gold px-4 py-2.5 text-sm font-medium text-white shadow-sm;
+  }
+
+  /* Hover & interaction polish */
+  .button-primary {
+    @apply hover:-translate-y-0.5 hover:shadow-md active:translate-y-0;
+  }
+  .button-gold {
+    @apply hover:-translate-y-0.5 hover:shadow-md active:translate-y-0;
+  }
+  .button-green {
+    @apply hover:-translate-y-0.5 hover:shadow-md active:translate-y-0;
+  }
+  .dipo-card-hover {
+    @apply transition-all duration-300 hover:-translate-y-1 hover:shadow-lg;
+  }
+}
+
+/* Keyframe Animations */
+@keyframes dipo-float {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-10px); }
+}
+
+@keyframes dipo-float-delay {
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  50% { transform: translateY(-8px) rotate(2deg); }
+}
+
+@keyframes dipo-orb {
+  0%, 100% { transform: scale(1) translate(0, 0); opacity: 0.6; }
+  50% { transform: scale(1.08) translate(10px, -10px); opacity: 1; }
+}
+
+@keyframes dipo-pulse-glow {
+  0%, 100% { opacity: 0.4; transform: scale(1); }
+  50% { opacity: 0.8; transform: scale(1.15); }
+}
+
+@keyframes dipo-bar-grow {
+  from { transform: scaleY(0); opacity: 0; }
+  to { transform: scaleY(1); opacity: 1; }
+}
+
+@keyframes dipo-progress-grow {
+  from { width: 0; }
+}
+
+@keyframes dipo-shimmer {
+  0% { background-position: -200% center; }
+  100% { background-position: 200% center; }
+}
+
+@keyframes dipo-gauge-fill {
+  from { stroke-dashoffset: 300; }
+}
+
+@keyframes dipo-fade-in {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes dipo-scale-in {
+  from { opacity: 0; transform: scale(0.9); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes dipo-shield-draw {
+  from { stroke-dashoffset: 200; }
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes dipo-check-draw {
+  from { stroke-dashoffset: 30; }
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes dipo-slide-in-right {
+  from { opacity: 0; transform: translateX(20px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+.dipo-float {
+  animation: dipo-float 4s ease-in-out infinite;
+}
+
+.dipo-float-delay {
+  animation: dipo-float-delay 5s ease-in-out infinite;
+  animation-delay: 1s;
+}
+
+.dipo-orb {
+  animation: dipo-orb 8s ease-in-out infinite;
+}
+
+.dipo-orb-delay {
+  animation: dipo-orb 10s ease-in-out infinite;
+  animation-delay: 2s;
+}
+
+.dipo-pulse-glow {
+  animation: dipo-pulse-glow 3s ease-in-out infinite;
+  background: radial-gradient(circle, var(--dipo-gold) 0%, transparent 70%);
+}
+
+.dipo-bar-grow {
+  animation: dipo-bar-grow 0.8s ease-out forwards;
+  transform: scaleY(0);
+}
+
+.dipo-progress-grow {
+  animation: dipo-progress-grow 1.2s ease-out forwards;
+}
+
+.dipo-shimmer {
+  background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.4) 50%, transparent 100%);
+  background-size: 200% 100%;
+  animation: dipo-shimmer 2.5s infinite;
+}
+
+.dipo-animate-in {
+  animation: dipo-fade-in 0.6s ease-out forwards;
+}
+
+.dipo-icon-hover {
+  animation: dipo-float 3.2s ease-in-out infinite;
+}
+
+.dipo-scale-in {
+  animation: dipo-scale-in 0.5s ease-out forwards;
+}
+
+.dipo-shield-draw {
+  stroke-dasharray: 200;
+  animation: dipo-shield-draw 1.5s ease-out forwards;
+}
+
+.dipo-check-draw {
+  stroke-dasharray: 30;
+  animation: dipo-check-draw 0.6s ease-out 0.8s forwards;
+  stroke-dashoffset: 30;
+}
+
+.dipo-slide-in-right {
+  animation: dipo-slide-in-right 0.6s ease-out forwards;
+}
+
+.dipo-icon-hover:hover svg {
+  animation: dipo-float 1s ease-in-out;
+}
+
+.dipo-gauge-animate {
+  animation: dipo-gauge-fill 1.5s ease-out forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dipo-float, .dipo-float-delay, .dipo-orb, .dipo-orb-delay,
+  .dipo-pulse-glow, .dipo-bar-grow, .dipo-progress-grow, .dipo-shimmer,
+  .dipo-animate-in, .dipo-scale-in, .dipo-shield-draw, .dipo-check-draw,
+  .dipo-slide-in-right {
+    animation: none !important;
+    transform: none !important;
+    opacity: 1 !important;
   }
 }

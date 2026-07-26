@@ -9,7 +9,7 @@ import { verifyPINLogin } from '@/lib/pin-management';
 import { sendOTP, verifyOTP, deleteOTPRecord } from '@/lib/otp-management';
 import { query, collection, where, getDocs } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
-import { Mail, Phone, Smartphone } from 'lucide-react';
+import { Mail, Phone, Smartphone, ShieldCheck, Sparkles } from 'lucide-react';
 
 type LoginMethod = 'email' | 'phone_pin' | 'otp' | 'biopay';
 
@@ -130,6 +130,14 @@ export default function LoginPage() {
 
   return (
     <div className="space-y-6">
+      <div className="rounded-2xl border border-dipo-gold/20 bg-dipo-cream-dark p-3">
+        <div className="flex items-center gap-2 text-sm font-semibold text-dipo-navy">
+          <ShieldCheck className="h-4 w-4 text-dipo-gold" />
+          Choose a secure sign-in method
+        </div>
+        <p className="mt-1 text-xs text-muted-foreground">Your authentication stays protected with the same trusted experience across the app.</p>
+      </div>
+
       {/* Login Method Selector */}
       <div className="flex gap-1 border-b border-border">
         <button
@@ -137,7 +145,7 @@ export default function LoginPage() {
           onClick={() => setLoginMethod('email')}
           className={`flex flex-1 items-center justify-center gap-2 border-b-2 py-3 px-2 text-sm font-medium transition ${
             loginMethod === 'email'
-              ? 'border-[var(--dipo-navy)] text-[var(--dipo-navy)]'
+              ? 'border-dipo-navy text-dipo-navy'
               : 'border-transparent text-muted-foreground hover:text-foreground'
           }`}
         >
@@ -149,7 +157,7 @@ export default function LoginPage() {
           onClick={() => setLoginMethod('phone_pin')}
           className={`flex flex-1 items-center justify-center gap-2 border-b-2 py-3 px-2 text-sm font-medium transition ${
             loginMethod === 'phone_pin'
-              ? 'border-[var(--dipo-navy)] text-[var(--dipo-navy)]'
+              ? 'border-dipo-navy text-dipo-navy'
               : 'border-transparent text-muted-foreground hover:text-foreground'
           }`}
         >
@@ -161,7 +169,7 @@ export default function LoginPage() {
           onClick={() => { setLoginMethod('otp'); setOtpSent(false); setOtpCode('') }}
           className={`flex flex-1 items-center justify-center gap-2 border-b-2 py-3 px-2 text-sm font-medium transition ${
             loginMethod === 'otp'
-              ? 'border-[var(--dipo-navy)] text-[var(--dipo-navy)]'
+              ? 'border-dipo-navy text-dipo-navy'
               : 'border-transparent text-muted-foreground hover:text-foreground'
           }`}
         >
@@ -214,7 +222,7 @@ export default function LoginPage() {
             {loading ? 'Signing in...' : 'Sign In'}
           </button>
 
-          <Link href="/auth/forgot-password" className="block text-center text-sm font-medium text-[var(--dipo-navy)] hover:underline">
+          <Link href="/auth/forgot-password" className="block text-center text-sm font-medium text-dipo-navy hover:underline">
             Forgot password?
           </Link>
         </form>
@@ -333,7 +341,7 @@ export default function LoginPage() {
       <div className="text-center pt-4">
         <p className="text-sm text-muted-foreground">
           Don&apos;t have an account?{' '}
-          <Link href="/auth/signup" className="font-medium text-[var(--dipo-navy)] hover:underline">
+          <Link href="/auth/signup" className="font-medium text-dipo-navy hover:underline">
             Sign up
           </Link>
         </p>

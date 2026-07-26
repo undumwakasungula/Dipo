@@ -277,10 +277,10 @@ export default function WalletPage() {
                 </thead>
                 <tbody>
                   {transactions.map((tx) => (
-                    <tr key={tx.id} className="border-b border-border last:border-0 hover:bg-[var(--dipo-cream-dark)]">
+                    <tr key={tx.id} className="border-b border-border last:border-0 hover:bg-dipo-cream-dark">
                       <td className="py-3 capitalize font-medium">{tx.type}</td>
                       <td className="py-3 text-muted-foreground">{tx.description}</td>
-                      <td className={`py-3 text-right font-semibold ${tx.type === 'withdrawal' || tx.type === 'transfer' ? 'text-red-600' : 'text-[var(--dipo-green)]'}`}>
+                      <td className={`py-3 text-right font-semibold ${tx.type === 'withdrawal' || tx.type === 'transfer' ? 'text-red-600' : 'text-dipo-green'}`}>
                         {tx.type === 'withdrawal' || tx.type === 'transfer' ? '-' : '+'}MWK {tx.amount.toLocaleString()}
                       </td>
                       <td className="py-3 text-center">

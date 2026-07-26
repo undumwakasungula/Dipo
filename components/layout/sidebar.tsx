@@ -16,11 +16,11 @@ import {
   Shield,
   Building2,
   ClipboardList,
-  MapPin,
   BarChart3,
   FileCheck,
   Search,
-  ChevronDown,
+  Sparkles,
+  ShieldCheck,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
@@ -117,14 +117,25 @@ export default function Sidebar() {
   }
 
   return (
-    <aside className="flex h-screen w-64 shrink-0 flex-col border-r border-border bg-[var(--dipo-cream)]">
+    <aside className="flex h-screen w-64 shrink-0 flex-col border-r border-border bg-dipo-cream">
       {/* Logo */}
       <div className="border-b border-border px-6 py-5">
         <Link href="/dashboard" className="block">
-          <span className="text-2xl font-bold tracking-tight text-[var(--dipo-navy)]">DIPO</span>
-          <p className="mt-0.5 text-xs font-medium uppercase tracking-widest text-muted-foreground">
-            {portalLabel}
-          </p>
+          <div className="flex items-center gap-3">
+            <div className="relative flex h-11 w-11 items-center justify-center rounded-2xl bg-dipo-navy text-white shadow-sm">
+              <div className="absolute inset-0 rounded-2xl bg-dipo-gold/20 blur-sm" />
+              <Sparkles className="relative h-5 w-5" />
+            </div>
+            <div>
+              <span className="text-2xl font-bold tracking-tight text-dipo-navy">DIPO</span>
+              <p className="mt-0.5 text-xs font-medium uppercase tracking-widest text-muted-foreground">
+                {portalLabel}
+              </p>
+            </div>
+          </div>
+          <div className="mt-3 inline-flex items-center gap-2 rounded-full border border-dipo-gold/20 bg-dipo-cream-dark px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.2em] text-dipo-gold">
+            <ShieldCheck className="h-3 w-3" /> Trusted access
+          </div>
         </Link>
       </div>
 
@@ -135,10 +146,10 @@ export default function Sidebar() {
             key={href}
             href={href}
             className={cn(
-              isActive(href) ? 'dipo-sidebar-link-active' : 'dipo-sidebar-link'
+              isActive(href) ? 'dipo-sidebar-link-active' : 'dipo-sidebar-link group',
             )}
           >
-            <Icon className="h-4 w-4 shrink-0" />
+            <Icon className={cn('h-4 w-4 shrink-0 transition-transform duration-200', isActive(href) ? '' : 'group-hover:scale-110')} />
             {label}
           </Link>
         ))}
@@ -178,9 +189,10 @@ export default function Sidebar() {
 
       {/* User Profile */}
       <div className="border-t border-border px-4 py-4">
-        <div className="mb-3 flex items-center gap-3 rounded-xl bg-white p-3 shadow-sm">
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--dipo-navy)] text-sm font-bold text-white">
-            {initials}
+        <div className="mb-3 flex items-center gap-3 rounded-xl border border-dipo-gold/15 bg-white p-3 shadow-sm">
+          <div className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-dipo-navy text-sm font-bold text-white">
+            <div className="absolute inset-0 rounded-full bg-dipo-gold/20 blur-sm" />
+            <span className="relative">{initials}</span>
           </div>
           <div className="min-w-0 flex-1">
             <p className="truncate text-sm font-semibold text-foreground">
@@ -195,7 +207,7 @@ export default function Sidebar() {
         {isCustomer && userProfile?.kycStatus !== 'verified' && (
           <Link
             href="/dashboard/kyc"
-            className="mb-3 flex w-full items-center justify-center rounded-xl border-2 border-[var(--dipo-navy)] py-2 text-xs font-semibold text-[var(--dipo-navy)] transition-colors hover:bg-[var(--dipo-navy)] hover:text-white"
+            className="mb-3 flex w-full items-center justify-center rounded-xl border-2 border-dipo-navy py-2 text-xs font-semibold text-dipo-navy transition-colors hover:bg-dipo-navy hover:text-white"
           >
             Verify ID
           </Link>
