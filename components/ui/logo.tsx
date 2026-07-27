@@ -21,9 +21,13 @@ function Logo({ href, compact = false, className = '', showText = true }: LogoPr
           className="object-contain"
         />
       </div>
+      {showText &&
+        (
+          <h2 className = "text-[11px] font-medium uppercase tracking-[0.28em] text-muted-foreground">|</h2>
 
-      <h2 className = "text-[11px] font-medium uppercase tracking-[0.28em] text-muted-foreground">|</h2>
-
+        )
+      }
+      
       {showText && (
         <div className="min-w-0">
           <p className="text-[11px] font-medium uppercase tracking-[0.28em] text-muted-foreground">

@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
 import { Users, Plus, Trash2, Edit, Lock, Shield, AlertCircle, Search } from 'lucide-react';
 import { db, auth } from '@/lib/firebase';
-import { collection, query, where, getDocs, addDoc, updateDoc, deleteDoc, doc, Timestamp } from 'firebase/firestore';
+import { collection, query, where, getDocs, setDoc, updateDoc, deleteDoc, doc, Timestamp } from 'firebase/firestore';
 import { createUserWithEmailAndPassword } from 'firebase/auth';
 import { UserProfile } from '@/lib/auth-context';
 import { getStatusDisplay, suspensionReasons, validateStatusChange, accountStatuses } from '@/lib/account-management';
@@ -27,6 +27,7 @@ export default function StaffPage() {
   const [isSaving, setIsSaving] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [organizationId, setOrganizationId] = useState<string>('');
+  const [organizationOptions, setOrganizationOptions] = useState<Array<{ id: string; name: string }>>([]);
   const [selectedStaff, setSelectedStaff] = useState<UserProfile | null>(null);
   const [showStatusModal, setShowStatusModal] = useState(false);
   const [newStatus, setNewStatus] = useState<'active' | 'suspended' | 'inactive' | 'locked'>('active');
@@ -53,33 +54,45 @@ export default function StaffPage() {
     if (!user) return;
     setLoading(true);
     try {
-      // Get organization ID first
-      const orgQuery = query(collection(db, 'organizations'), where('adminId', '==', user.uid));
-      const orgSnapshot = await getDocs(orgQuery);
-      
-      if (orgSnapshot.empty) {
+      const orgSnapshot = await getDocs(collection(db, 'organizations'));
+      const organizations = orgSnapshot.docs.map((doc) => ({
+        id: doc.id,
+        name: doc.data().name || 'Unnamed Organization',
+      }));
+      setOrganizationOptions(organizations);
+
+      let activeOrgId = organizationId || '';
+      const userOwnedOrg = organizations.find((org) => org.id === organizationId);
+      const userManagedOrg = organizations.find((org) => org.id === organizationId) || organizations.find((org) => org.id === user.uid);
+
+      if (!activeOrgId) {
+        const adminOrg = organizations.find((org) => org.id === user.uid);
+        const fallbackOrg = adminOrg || organizations[0];
+        activeOrgId = fallbackOrg?.id || '';
+      }
+
+      if (!activeOrgId) {
         setStaff([]);
+        setOrganizationId('');
         setLoading(false);
         return;
       }
 
-      const orgId = orgSnapshot.docs[0].id;
-      setOrganizationId(orgId);
+      setOrganizationId(activeOrgId);
 
-      // Load staff
       const staffQuery = query(
         collection(db, 'users'),
-        where('organizationId', '==', orgId),
+        where('organizationId', '==', activeOrgId),
         where('role', 'in', ['loan_officer', 'field_agent', 'customer_support', 'auditor'])
       );
       const staffSnapshot = await getDocs(staffQuery);
-      const staffList = staffSnapshot.docs.map(doc => ({
+      const staffList = staffSnapshot.docs.map((doc) => ({
         id: doc.id,
         ...doc.data(),
         createdAt: doc.data().createdAt?.toDate() || new Date(),
         updatedAt: doc.data().updatedAt?.toDate() || new Date(),
       } as UserProfile));
-      
+
       setStaff(staffList);
     } catch (error) {
       console.error('Error loading staff:', error);
@@ -99,19 +112,23 @@ export default function StaffPage() {
       return;
     }
 
+    const activeOrgId = organizationId || '';
+    if (!activeOrgId) {
+      toast.error('Please select an organization before adding staff');
+      return;
+    }
+
     setIsSaving(true);
     try {
-      // Create auth user
       const userCredential = await createUserWithEmailAndPassword(auth, formData.email, formData.password);
       const staffUserId = userCredential.user.uid;
 
-      // Create user profile in Firestore
-      await addDoc(collection(db, 'users'), {
+      await setDoc(doc(db, 'users', staffUserId), {
         id: staffUserId,
         email: formData.email,
         fullName: formData.fullName,
         role: formData.role,
-        organizationId,
+        organizationId: activeOrgId,
         jobTitle: formData.jobTitle,
         department: formData.department,
         status: 'active',
@@ -241,7 +258,7 @@ export default function StaffPage() {
                   value={formData.fullName}
                   onChange={(e) => setFormData({ ...formData, fullName: e.target.value })}
                   className="input w-full"
-                  placeholder="John Doe"
+                  placeholder="James Phiri"
                 />
               </div>
 
@@ -252,7 +269,7 @@ export default function StaffPage() {
                   value={formData.email}
                   onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                   className="input w-full"
-                  placeholder="john@example.com"
+                  placeholder="youremail@domain.com"
                 />
               </div>
 
@@ -263,8 +280,22 @@ export default function StaffPage() {
                   value={formData.password}
                   onChange={(e) => setFormData({ ...formData, password: e.target.value })}
                   className="input w-full"
-                  placeholder="•••••••���"
+                  placeholder="••••••"
                 />
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium mb-1">Organization</label>
+                <select
+                  value={organizationId}
+                  onChange={(e) => setOrganizationId(e.target.value)}
+                  className="input w-full"
+                >
+                  <option value="">Select organization</option>
+                  {organizationOptions.map((org) => (
+                    <option key={org.id} value={org.id}>{org.name}</option>
+                  ))}
+                </select>
               </div>
 
               <div>

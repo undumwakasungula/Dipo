@@ -239,12 +239,12 @@ export default function LoginPage() {
               type="tel"
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
-              placeholder="0123456789"
+              placeholder="098185678"
               className="input w-full"
               required
               autoFocus
             />
-            <p className="text-xs text-muted-foreground mt-1">Malawi format: 0123456789</p>
+            <p className="text-xs text-muted-foreground mt-1">Malawi format: 098185678</p>
           </div>
 
           <div>

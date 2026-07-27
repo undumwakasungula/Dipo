@@ -147,7 +147,7 @@ export default function SignupPage() {
               type="text"
               value={fullName}
               onChange={(e) => setFullName(e.target.value)}
-              placeholder="John Doe"
+              placeholder="James Phiri"
               className="input w-full"
               required
             />
@@ -171,11 +171,11 @@ export default function SignupPage() {
               type="tel"
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
-              placeholder="0123456789"
+              placeholder="098185678"
               className="input w-full"
               required
             />
-            <p className="text-xs text-muted-foreground mt-1">Malawi format: 0123456789</p>
+            <p className="text-xs text-muted-foreground mt-1">Malawi format: 098185678</p>
           </div>
 
           <div>

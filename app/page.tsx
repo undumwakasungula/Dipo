@@ -403,7 +403,7 @@ export default function HomePage() {
       <footer className="relative border-t border-border bg-dipo-cream-dark px-4 py-8 sm:px-6">
         <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 sm:flex-row">
           <div className="flex items-center gap-3">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-dipo-navy text-xs font-bold text-white">D</div>
+            <Logo showText={false} href={'/'} className="h-8 w-auto" />
             <span className="text-sm text-muted-foreground">
               © {new Date().getFullYear()} DIPO Malawi. Regulated by Reserve Bank of Malawi.
             </span>
