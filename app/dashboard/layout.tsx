@@ -46,9 +46,11 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     <div className="relative flex min-h-screen bg-dipo-cream">
       <DashboardBackground />
       <div className="fixed inset-0 z-40 bg-black/20 lg:hidden" style={{ display: mobileMenuOpen ? 'block' : 'none' }} onClick={() => setMobileMenuOpen(false)} />
+      
       <div className={`fixed inset-y-0 left-0 z-50 w-64 transform transition-transform duration-300 lg:static lg:translate-x-0 ${mobileMenuOpen ? 'translate-x-0' : '-translate-x-full'}`}>
         <Sidebar />
       </div>
+      
       <div className="flex flex-1 flex-col overflow-hidden lg:ml-0">
         <div className="flex items-center justify-between border-b border-border bg-dipo-cream/95 px-4 py-3 backdrop-blur sm:px-6 lg:hidden">
           <Link href="/dashboard" className="text-sm font-semibold text-dipo-navy">
