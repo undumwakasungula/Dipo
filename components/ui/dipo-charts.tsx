@@ -33,7 +33,7 @@ export function DipoLineChart({ data, color = '#c28b12' }: LineChartProps) {
           <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: '#64748b' }} />
           <Tooltip
             contentStyle={{ borderRadius: '12px', borderColor: '#e9e4d8' }}
-            formatter={(value: number) => [`MWK ${value.toLocaleString()}`, 'Value']}
+            formatter={(value: number | string | readonly (number | string)[] | undefined) => [`MWK ${Number(Array.isArray(value) ? value[0] ?? 0 : value ?? 0).toLocaleString()}`, 'Value']}
           />
           <Line type="monotone" dataKey="value" stroke={color} strokeWidth={3} dot={{ r: 4, fill: color }} activeDot={{ r: 6 }} />
         </LineChart>
@@ -52,7 +52,7 @@ export function DipoPieChart({ data, colors = ['#143b59', '#c28b12', '#2f7d5b'] 
               <Cell key={`${entry.name}-${index}`} fill={colors[index % colors.length]} />
             ))}
           </Pie>
-          <Tooltip formatter={(value: number) => [`${value}%`, 'Share']} />
+          <Tooltip formatter={(value: number | string | readonly (number | string)[] | undefined) => [`${Number(Array.isArray(value) ? value[0] ?? 0 : value ?? 0)}%`, 'Share']} />
         </PieChart>
       </ResponsiveContainer>
     </div>

@@ -6,12 +6,3 @@ It uses AI-based credit scoring from business data such as daily sales, customer
 
 The app aims to support loans without traditional collateral, integrate banks and mobile money services, protect user identity, and prevent fraud.
 
-## Firebase setup
-
-To publish the Firebase rules for this project, run:
-
-```bash
-firebase login
-firebase use dipo-e30cd
-firebase deploy --only firestore:rules,storage
-```
