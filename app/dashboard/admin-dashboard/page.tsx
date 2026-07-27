@@ -16,9 +16,11 @@ import {
   Search,
   Plus,
   MoreVertical,
+  ShieldCheck,
 } from 'lucide-react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
+import { DipoLineChart, DipoPieChart } from '@/components/ui/dipo-charts'
 
 const DEMO_ORGS = [
   { name: 'Standard Bank Malawi', type: 'Commercial Bank', users: 842300, par: 2.4, status: 'active' },
@@ -39,6 +41,21 @@ export default function AdminDashboardPage() {
     kycPendingCount: 0,
   })
   const [orgs, setOrgs] = useState(DEMO_ORGS)
+
+  const adoptionTrend = [
+    { name: 'Jan', value: 780000 },
+    { name: 'Feb', value: 920000 },
+    { name: 'Mar', value: 1080000 },
+    { name: 'Apr', value: 1240000 },
+    { name: 'May', value: 1380000 },
+    { name: 'Jun', value: 1520000 },
+  ]
+
+  const institutionMix = [
+    { name: 'Banks', value: 35 },
+    { name: 'SACCOs', value: 40 },
+    { name: 'MFIs', value: 25 },
+  ]
 
   useEffect(() => {
     if (userProfile?.role !== 'admin') {
@@ -107,7 +124,12 @@ export default function AdminDashboardPage() {
       {/* Header */}
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold text-[var(--dipo-navy)]">Ecosystem Overview</h1>
+          <div className="flex items-center gap-2 mb-2">
+            <h1 className="text-3xl font-bold text-[var(--dipo-navy)]">Ecosystem Overview</h1>
+            <Badge variant="navy" className="flex items-center gap-1">
+              <ShieldCheck className="h-3 w-3" /> Super Admin
+            </Badge>
+          </div>
           <p className="text-muted-foreground">Real-time platform performance &amp; compliance.</p>
         </div>
         <div className="flex items-center gap-3">
@@ -140,6 +162,29 @@ export default function AdminDashboardPage() {
             </div>
           </Card>
         ))}
+      </div>
+
+      {/* Charts */}
+      <div className="grid gap-6 lg:grid-cols-3">
+        <Card className="lg:col-span-2">
+          <CardHeader className="mb-0">
+            <CardTitle>Adoption Trend</CardTitle>
+            <p className="text-sm text-muted-foreground">Verified identities added across the ecosystem</p>
+          </CardHeader>
+          <CardContent className="mt-4">
+            <DipoLineChart data={adoptionTrend} color="#143b59" />
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader className="mb-0">
+            <CardTitle>Institution Mix</CardTitle>
+            <p className="text-sm text-muted-foreground">Composition of connected financial providers</p>
+          </CardHeader>
+          <CardContent className="mt-2">
+            <DipoPieChart data={institutionMix} />
+          </CardContent>
+        </Card>
       </div>
 
       {/* Map + Platform Health */}

@@ -9,6 +9,8 @@ import { Toaster } from 'sonner'
 const inter = Inter({ subsets: ['latin'], variable: '--font-inter' })
 const playfair = Playfair_Display({ subsets: ['latin'], variable: '--font-playfair' })
 
+const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'https://dipo.techcure.tech'
+
 export const metadata: Metadata = {
   title: {
     default: 'DIPO - Building Financial Trust for Everyone in Malawi',
@@ -24,17 +26,17 @@ export const metadata: Metadata = {
     address: false,
     telephone: false,
   },
-  metadataBase: new URL(process.env.NEXT_PUBLIC_BASE_URL || 'https://dipo.techcure.tech'),
+  metadataBase: new URL(baseUrl),
   openGraph: {
     type: 'website',
     locale: 'en_MW',
-    url: process.env.NEXT_PUBLIC_BASE_URL || 'https://dipo.techcure.tech',
+    url: baseUrl,
     title: 'DIPO - Building Financial Trust for Everyone in Malawi',
     description: 'Secure digital financial ecosystem with AI-powered Trust Scores for Malawi. Save, borrow, pay, and build your financial identity.',
     siteName: 'DIPO',
     images: [
       {
-        url: '/logo-background.png',
+        url: `${baseUrl}/logo-background.png`,
         width: 1200,
         height: 630,
         alt: 'DIPO - Digital Financial Platform for Malawi',
@@ -45,7 +47,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: 'DIPO - Building Financial Trust for Everyone in Malawi',
     description: 'Secure digital financial ecosystem with AI-powered Trust Scores for Malawi.',
-    images: ['/logo-background.png'],
+    images: [`${baseUrl}/logo-background.png`],
     creator: '@DIPO_Malawi',
   },
   robots: {

@@ -12,7 +12,7 @@ export function AppFooter() {
           <div>
             <p className="text-sm font-semibold text-dipo-navy">DIPO Malawi</p>
             <p className="text-sm text-muted-foreground">
-              © 2024 DIPO Malawi. Regulated by Reserve Bank of Malawi.
+              © {new Date().getFullYear()} DIPO Malawi. Regulated by Reserve Bank of Malawi.
             </p>
           </div>
         </div>

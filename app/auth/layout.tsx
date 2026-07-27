@@ -4,10 +4,10 @@ import { Shield, Sparkles } from 'lucide-react'
 
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-dipo-cream p-4">
+    <div className="relative flex min-h-screen w-full items-center justify-center overflow-hidden bg-dipo-cream p-2 sm:p-4">
       <AuthBackground />
-      <div className="relative w-full max-w-md dipo-scale-in">
-        <div className="rounded-2xl border border-border bg-white/95 p-8 shadow-[0_20px_60px_-24px_rgba(0,45,90,0.25)] backdrop-blur-sm">
+      <div className="relative w-full max-w-[500px] dipo-scale-in">
+        <div className="rounded-2xl border border-border bg-white/95 p-5 shadow-[0_20px_60px_-24px_rgba(0,45,90,0.25)] backdrop-blur-sm sm:p-8">
           <div className="mb-6 text-center">
             <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-linear-to-br from-dipo-navy to-dipo-navy-light shadow-lg">
               <Shield className="h-7 w-7 text-white" />

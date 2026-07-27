@@ -13,6 +13,7 @@ import {
   Sparkles,
   ExternalLink,
   Plus,
+  ShieldCheck,
 } from 'lucide-react'
 import { db } from '@/lib/firebase'
 import { collection, query, where, getDocs, updateDoc, doc, Timestamp, setDoc } from 'firebase/firestore'
@@ -182,7 +183,12 @@ export default function LoanOfficerPage() {
       {/* Header */}
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold text-[var(--dipo-navy)]">Portfolio Overview</h1>
+          <div className="flex items-center gap-2 mb-2">
+            <h1 className="text-3xl font-bold text-[var(--dipo-navy)]">Portfolio Overview</h1>
+            <Badge variant="navy" className="flex items-center gap-1">
+              <ShieldCheck className="h-3 w-3" /> Loan Officer
+            </Badge>
+          </div>
           <p className="text-muted-foreground">Monitoring digital identities and loan health in Malawi.</p>
         </div>
         <div className="relative">

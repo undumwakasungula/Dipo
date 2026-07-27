@@ -21,6 +21,7 @@ import {
   Search,
   Sparkles,
   ShieldCheck,
+  Phone,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import Logo from '@/components/ui/logo'
@@ -154,6 +155,7 @@ export default function Sidebar() {
               { href: '/dashboard/kyc', label: 'Verify ID', icon: Shield },
               { href: '/dashboard/trust-score', label: 'Trust Score', icon: BarChart3 },
               { href: '/dashboard/assistant', label: 'AI Assistant', icon: HelpCircle },
+              { href: '/dashboard/ussd', label: 'USSD Banking', icon: Phone },
               { href: '/dashboard/notifications', label: 'Notifications', icon: Bell },
             ].map(({ href, label, icon: Icon }) => (
               <Link

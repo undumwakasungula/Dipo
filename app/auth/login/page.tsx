@@ -139,11 +139,12 @@ export default function LoginPage() {
       </div>
 
       {/* Login Method Selector */}
-      <div className="flex gap-1 border-b border-border">
+      <div className="overflow-x-auto border-b border-border">
+        <div className="flex min-w-max gap-1">
         <button
           type="button"
           onClick={() => setLoginMethod('email')}
-          className={`flex flex-1 items-center justify-center gap-2 border-b-2 py-3 px-2 text-sm font-medium transition ${
+          className={`flex min-w-[90px] items-center justify-center gap-2 border-b-2 px-2 py-3 text-[11px] font-medium transition sm:text-sm ${
             loginMethod === 'email'
               ? 'border-dipo-navy text-dipo-navy'
               : 'border-transparent text-muted-foreground hover:text-foreground'
@@ -155,7 +156,7 @@ export default function LoginPage() {
         <button
           type="button"
           onClick={() => setLoginMethod('phone_pin')}
-          className={`flex flex-1 items-center justify-center gap-2 border-b-2 py-3 px-2 text-sm font-medium transition ${
+          className={`flex min-w-[120px] items-center justify-center gap-2 border-b-2 px-2 py-3 text-[11px] font-medium transition sm:text-sm ${
             loginMethod === 'phone_pin'
               ? 'border-dipo-navy text-dipo-navy'
               : 'border-transparent text-muted-foreground hover:text-foreground'
@@ -167,7 +168,7 @@ export default function LoginPage() {
         <button
           type="button"
           onClick={() => { setLoginMethod('otp'); setOtpSent(false); setOtpCode('') }}
-          className={`flex flex-1 items-center justify-center gap-2 border-b-2 py-3 px-2 text-sm font-medium transition ${
+          className={`flex min-w-[90px] items-center justify-center gap-2 border-b-2 px-2 py-3 text-[11px] font-medium transition sm:text-sm ${
             loginMethod === 'otp'
               ? 'border-dipo-navy text-dipo-navy'
               : 'border-transparent text-muted-foreground hover:text-foreground'
@@ -179,11 +180,12 @@ export default function LoginPage() {
         <button
           type="button"
           onClick={() => handleBioPayLogin()}
-          className="flex flex-1 items-center justify-center gap-2 border-b-2 border-transparent py-3 px-2 text-sm font-medium text-muted-foreground transition hover:text-foreground"
+          className="flex min-w-[100px] items-center justify-center gap-2 border-b-2 border-transparent px-2 py-3 text-[11px] font-medium text-muted-foreground transition hover:text-foreground sm:text-sm"
         >
           <Smartphone className="h-4 w-4" />
           BioPay
         </button>
+        </div>
       </div>
 
       {/* Email Login */}
