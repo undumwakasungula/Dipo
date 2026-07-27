@@ -1,7 +1,7 @@
 # DIPO
 
 <p align="center">
-  <img src="public/logo-background.png" alt="DIPO logo" width="220" />
+  <img src="public/logo-background.png" alt="DIPO logo" width="220" style="border-radius: 20px;" />
 </p>
 
 <p align="center">
